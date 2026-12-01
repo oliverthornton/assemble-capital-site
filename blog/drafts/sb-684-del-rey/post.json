@@ -1,0 +1,34 @@
+{
+  "slug": "sb-684-del-rey",
+  "title": "SB 684 in Del Rey: Jurisdiction, Zoning and Site Checks",
+  "page_title": "SB 684 in Del Rey: What Owners Should Know",
+  "description": "Del Rey sits where Los Angeles, Culver City and the county meet. How SB 684 and SB 1123 apply there, from jurisdiction and zoning to flood and tenant checks.",
+  "date": "2026-12-01",
+  "topic": "sb684",
+  "hero": "concepts/sb684-primary-bedroom.jpg",
+  "card_bg": "concepts/sb684-primary-bedroom.jpg",
+  "related": [
+    "sb-684-westside-neighborhoods",
+    "sb-684-culver-city",
+    "sb-1123-lot-split-requirements"
+  ],
+  "faq": [
+    [
+      "Is Del Rey part of Culver City?",
+      "No. Del Rey is a neighborhood of the City of Los Angeles, though some addresses there carry a Culver City or Marina del Rey mailing name. Check the parcel in ZIMAS to confirm which city's rules apply."
+    ],
+    [
+      "Does SB 684 apply near Ballona Creek?",
+      "It can, but the Act excludes special flood hazard areas and regulatory floodways. Parcels near the creek should be checked against FEMA flood maps and ZIMAS early."
+    ],
+    [
+      "Can SB 684 be used in the Coastal Zone in Del Rey?",
+      "City Planning says the Act applies in the Coastal Zone, but a coastal development permit and public hearings are still required, which adds time and uncertainty."
+    ],
+    [
+      "Does Measure ULA apply to SB 684 homes in Del Rey?",
+      "Measure ULA applies to sales in the City of Los Angeles above its threshold. Entry-level fee-simple homes generally sell below it. Lots in Culver City or the county are not subject to Measure ULA."
+    ]
+  ],
+  "keyword": "sb 684 del rey"
+}

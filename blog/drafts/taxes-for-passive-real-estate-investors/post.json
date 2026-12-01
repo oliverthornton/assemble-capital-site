@@ -1,0 +1,42 @@
+{
+  "slug": "taxes-for-passive-real-estate-investors",
+  "title": "Taxes for Passive Real Estate Investors: K-1s, Depreciation and What to Expect",
+  "page_title": "Real Estate Syndication Taxes: K-1s and Depreciation",
+  "description": "How taxes work for passive real estate investors: K-1 timing, extensions, passive loss rules, depreciation, development deals and California filing.",
+  "date": "2026-12-01",
+  "topic": "investing",
+  "hero": "calvert-home.jpg",
+  "card_bg": "calvert-home.jpg",
+  "related": [
+    "passive-real-estate-investing-explained",
+    "general-partner-vs-limited-partner-in-a-syndication",
+    "exit-strategies-sell-lease-or-reinvest"
+  ],
+  "faq": [
+    [
+      "When will I receive my K-1?",
+      "A calendar-year partnership's return is due March 15, and K-1s are due by the date the return is required to be filed. Many partnerships extend to September 15, so K-1s can arrive later than other tax documents."
+    ],
+    [
+      "Should I extend my own return while waiting for a K-1?",
+      "Many investors do. Form 4868 gives individuals an automatic six-month extension, generally to October 15, but it does not extend the time to pay. Ask your CPA whether to make an estimated payment."
+    ],
+    [
+      "Can losses from a syndication offset my salary?",
+      "Generally not. Passive losses can usually offset only passive income, with unused losses carried forward and generally released when you dispose of your entire interest in a fully taxable sale. Real estate professionals may be treated differently."
+    ],
+    [
+      "Is 100% bonus depreciation back?",
+      "Yes, federally. The One Big Beautiful Bill Act made 100% bonus depreciation permanent for qualified property acquired after January 19, 2025. California does not conform to federal bonus depreciation."
+    ],
+    [
+      "Do development deals generate depreciation?",
+      "Generally not. Property built to be sold is treated as inventory, which cannot be depreciated, and profit on it may be ordinary income rather than capital gain."
+    ],
+    [
+      "Do I have to file in California if I live in another state?",
+      "Possibly. Nonresidents with California-source income may need to file Form 540NR, and partnerships may withhold 7% on distributions of California-source income to nonresidents above $1,500 a year."
+    ]
+  ],
+  "keyword": "real estate syndication taxes k-1"
+}

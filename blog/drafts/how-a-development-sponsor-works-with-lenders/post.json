@@ -1,0 +1,23 @@
+{
+  "slug": "how-a-development-sponsor-works-with-lenders",
+  "title": "How a Development Sponsor Works With Lenders, From Term Sheet to Payoff",
+  "page_title": "How a Development Sponsor Works With Lenders",
+  "description": "Term sheets, underwriting packages, third-party reports, draws, change orders, extensions and payoff: the sponsor-lender relationship on a construction loan.",
+  "date": "2026-12-01",
+  "topic": "investing",
+  "hero": "harter-hd.jpg",
+  "card_bg": "harter-hd.jpg",
+  "related": [
+    "how-sb-684-construction-financing-works",
+    "what-makes-a-sponsor-worth-trusting",
+    "why-vertical-integration-matters-in-development"
+  ],
+  "faq": [
+    ["Is a term sheet a loan commitment?", "Usually not. A term sheet outlines proposed terms and is typically subject to underwriting, appraisal and the lender's credit approval. The binding terms are in the final loan documents."],
+    ["What third-party reports do construction lenders order?", "Commonly an appraisal, a plan and cost review by a construction consultant, an environmental report such as a Phase I, a title report and survey, and an insurance review. Requirements vary by lender."],
+    ["How do construction draws work?", "The sponsor submits a draw request for work completed, the lender's inspector confirms it on site, lien waivers and invoices are collected, and the lender funds the approved amount, usually monthly."],
+    ["What is a release price?", "The amount a lender must receive from the sale of one home before it releases its lien on that parcel. Each closing pays down the loan until it is repaid."],
+    ["What happens if a project needs more time than the loan term?", "Many construction loans include extension options with conditions such as a fee and no defaults. A sponsor should raise a likely delay with the lender well before the maturity date."]
+  ],
+  "keyword": "how developers work with construction lenders"
+}
