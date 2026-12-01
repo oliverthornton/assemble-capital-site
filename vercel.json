@@ -398,6 +398,101 @@
       "permanent": true
     },
     {
+      "source": "/completed-single-family-projects/the-apex-hh",
+      "destination": "/properties/apex-hh.html",
+      "permanent": true
+    },
+    {
+      "source": "/completed-single-family-projects/the-macapa-oasis",
+      "destination": "/properties/macapa-oasis.html",
+      "permanent": true
+    },
+    {
+      "source": "/completed-single-family-projects/the-hutton-marvel",
+      "destination": "/properties/hutton-marvel.html",
+      "permanent": true
+    },
+    {
+      "source": "/completed-single-family-projects/villa-de-edinburgh",
+      "destination": "/properties/villa-de-edinburgh.html",
+      "permanent": true
+    },
+    {
+      "source": "/completed-single-family-projects/the-modern-orange",
+      "destination": "/properties/modern-orange.html",
+      "permanent": true
+    },
+    {
+      "source": "/completed-single-family-projects/the-treehouse-hh",
+      "destination": "/properties/treehouse-hh.html",
+      "permanent": true
+    },
+    {
+      "source": "/completed-single-family-projects/the-martha-mcm",
+      "destination": "/properties/martha-mcm.html",
+      "permanent": true
+    },
+    {
+      "source": "/completed-single-family-projects/the-hollywood-marvel",
+      "destination": "/properties/hollywood-marvel.html",
+      "permanent": true
+    },
+    {
+      "source": "/completed-single-family-projects/villa-de-vistas",
+      "destination": "/properties/villa-de-vistas.html",
+      "permanent": true
+    },
+    {
+      "source": "/completed-single-family-projects/paseo-moderna",
+      "destination": "/properties/paseo-moderna.html",
+      "permanent": true
+    },
+    {
+      "source": "/completed-multi-family-projects-1/the-david-iii",
+      "destination": "/properties/david-iii.html",
+      "permanent": true
+    },
+    {
+      "source": "/completed-multi-family-projects-1/the-case-v",
+      "destination": "/properties/case-v.html",
+      "permanent": true
+    },
+    {
+      "source": "/completed-multi-family-projects-1/the-case-5-completed",
+      "destination": "/properties/case-v.html",
+      "permanent": true
+    },
+    {
+      "source": "/completed-multi-family-projects-1/the-june-iv",
+      "destination": "/properties/june-iv.html",
+      "permanent": true
+    },
+    {
+      "source": "/multi-family-projects-in-development",
+      "destination": "/portfolio.html",
+      "permanent": true
+    },
+    {
+      "source": "/multi-family-projects-in-development/:slug*",
+      "destination": "/portfolio.html",
+      "permanent": true
+    },
+    {
+      "source": "/terms-of-service",
+      "destination": "/terms.html",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy.html",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy-1",
+      "destination": "/privacy.html",
+      "permanent": true
+    },
+    {
       "source": "/completed-single-family-projects",
       "destination": "/track-record.html",
       "permanent": true
