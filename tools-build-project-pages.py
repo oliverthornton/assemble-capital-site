@@ -146,6 +146,77 @@ PROJECTS = [
 
 STAGES = ["Acquisition", "Entitlement", "Permits (RTI)", "Construction", "Sellout"]
 
+# BUILD JOURNAL: milestone updates shown on each project page, newest first.
+# An entry renders on the live page only when live=True. Entries with live=False show
+# only in a local preview build:  JOURNAL_DRAFTS=1 python3 tools-build-project-pages.py
+# Rules: real dates and real site photos only (no renderings posing as progress); no
+# purchase prices, loan amounts, lenders, budgets, returns or sale prices (Rule 506(b)
+# and the deal-figure rule in ~/dev/CLAUDE.md). Photos go in assets/img/journal/<slug>/.
+#   dict(date="2026-11-04", stage=0, title="...", text="...",
+#        photos=[("journal/the-galvin-viii/escrow-site.jpg", "Alt text")], live=False)
+JOURNAL = {
+    "the-culver-vi": [
+        dict(date="TBD", stage=2, title="Construction financing in place",
+             text="The project refinanced into its construction loan, personally guaranteed by the principals. Final map and plan check continue toward ready-to-issue permits.",
+             photos=[], live=False),
+        dict(date="TBD", stage=1, title="Tentative tract map approved",
+             text="Culver City approved the SB&nbsp;684 tentative tract map for six fee-simple homes, to our knowledge the first SB&nbsp;684 tentative map approved in the city.",
+             photos=[], live=False),
+        dict(date="TBD", stage=0, title="Site acquired",
+             text="AC III LLC closed on the Westwood Boulevard lot and began SB&nbsp;684 entitlement work with the project architect.",
+             photos=[], live=False),
+    ],
+    "the-sentney-vi": [
+        dict(date="TBD", stage=0, title="Site in escrow",
+             text="Assemble Capital opened escrow on a 5,401-square-foot Culver City lot planned for six fee-simple homes. Escrow may not close.",
+             photos=[], live=False),
+    ],
+    "the-galvin-viii": [
+        dict(date="2026-11", stage=0, title="Site in escrow",
+             text="Assemble Capital opened escrow on a Culver City lot planned for eight fee-simple homes, each with three bedrooms, three and a half baths and a private rooftop deck. Escrow may not close.",
+             photos=[], live=False),
+    ],
+}
+SHOW_DRAFTS = os.environ.get("JOURNAL_DRAFTS") == "1"
+MONTHS = "January February March April May June July August September October November December".split()
+
+
+def fmt_date(d):
+    m = re.fullmatch(r"(\d{4})-(\d{2})(?:-(\d{2}))?", d)
+    if not m:
+        return d
+    y, mo, day = m.groups()
+    return f"{MONTHS[int(mo) - 1]} {int(day)}, {y}" if day else f"{MONTHS[int(mo) - 1]} {y}"
+
+
+def journal(p):
+    entries = [e for e in JOURNAL.get(p["slug"], []) if e.get("live") or SHOW_DRAFTS]
+    if not entries:
+        return ""
+    items = []
+    for e in entries:
+        pics = "".join(f'<figure><img src="../assets/img/{f}" alt="{H.escape(a, quote=True)}" loading="lazy"></figure>' for f, a in e.get("photos", []))
+        draft = '' if e.get("live") else ' <span class="jr-draft">Draft</span>'
+        dt = f' datetime="{e["date"]}"' if re.match(r"\d{4}-", e["date"]) else ""
+        items.append(f'''      <li class="jr-item">
+        <div class="jr-meta"><time{dt}>{fmt_date(e["date"])}</time><span>{STAGES[e["stage"]]}</span></div>
+        <div class="jr-body"><h3>{e["title"]}{draft}</h3><p>{e["text"]}</p>{f'<div class="jr-photos">{pics}</div>' if pics else ""}</div>
+      </li>''')
+    nl = "\n"
+    return f'''
+    <!-- BUILD JOURNAL -->
+    <div class="split reveal" style="align-items:end;margin:4.5rem 0 2.2rem">
+      <div>
+        <p class="eyebrow">Build Journal</p>
+        <h2 class="h-lg">Project Updates.</h2>
+      </div>
+      <p class="muted" style="max-width:34rem;margin:0">Milestones from the site, newest first. Photos are of the actual site unless labeled otherwise.</p>
+    </div>
+    <ol class="journal reveal">
+{nl.join(items)}
+    </ol>
+'''
+
 CULVER = [
     ("A city of its own", "About five square miles and roughly 40,000 residents, surrounded by Los&nbsp;Angeles&rsquo; Westside, with its own city hall, police, fire and planning department."),
     ("Studios and offices", "Home to Sony Pictures Studios and Amazon MGM Studios, with media and tech offices across downtown and the Hayden Tract."),
@@ -239,7 +310,7 @@ def main_html(p, prev, nxt):
     <div class="ledger reveal">
 {ledger}
     </div>
-    <ol class="stage-track reveal" aria-label="Project stage">{steps}</ol>
+    <ol class="stage-track reveal" aria-label="Project stage">{steps}</ol>{journal(p)}
   </div>
 </section>
 

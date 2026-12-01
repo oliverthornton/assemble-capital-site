@@ -1644,3 +1644,17 @@ html:not(.js-faq) .ins-panels [data-panel] + [data-panel] { margin-top: 2rem; }
   .flow-steps li:not(:last-child)::after { left: 2rem; right: auto; top: 4rem; bottom: -1.6rem; width: 1px; height: auto; }
 }
 @media (max-width: 600px) { .pd-lbl { font-size: 17px; } .paydown-wrap { gap: 1.6rem; } }
+
+/* Build journal (project pages) */
+.journal { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.jr-item { display: grid; grid-template-columns: 12rem 1fr; gap: 2rem; padding: 1.6rem 0; border-bottom: 1px solid var(--line); }
+.jr-meta { display: flex; flex-direction: column; gap: .35rem; }
+.jr-meta time { font-family: var(--serif); font-size: 1.25rem; }
+.jr-meta span { font-size: .66rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--bronze); }
+.jr-body h3 { font-family: var(--serif); font-weight: 400; font-size: 1.45rem; margin: 0 0 .5rem; }
+.jr-body p { margin: 0; max-width: 42rem; color: var(--ink-soft); }
+.jr-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; margin-top: 1.1rem; }
+.jr-photos figure { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; }
+.jr-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jr-draft { font-family: var(--sans); font-size: .6rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #fff; background: #b4532a; padding: .2rem .45rem; margin-left: .6rem; vertical-align: middle; }
+@media (max-width: 720px) { .jr-item { grid-template-columns: 1fr; gap: .6rem; } }
