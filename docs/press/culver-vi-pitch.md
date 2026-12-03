@@ -15,6 +15,8 @@
 | 11/17/2026 | "Preliminary approval" from the planner expected in **about 30 days** | Lopez project list, 11/19/2026 |
 | Approval date | **None yet.** No approval letter or approval email found | Gmail search, 12/3/2026 |
 
+**"First":** Gabriel told the team verbally that Culver VI was the first SB 684 application in Culver City. The site now says "to our knowledge, the first SB 684 subdivision application filed in Culver City." Get that confirmed by email before saying it to press.
+
 Once the city issues the approval letter, fill in the approval date and confirm "first" with the planner in writing. The pitch can go out after that, as "Tentative Tract Map No. 85173 (Case P2026-0186), approved [date]".
 **Prepared:** 2026-12-03
 **Spokespeople:** Oliver Thornton (lead), RC Thornton (construction and design)
