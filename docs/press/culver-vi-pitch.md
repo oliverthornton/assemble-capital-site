@@ -1,6 +1,21 @@
 # Pitch draft: The Culver VI, Culver City's first SB 684 approval
 
-**Status:** DRAFT. Not sent. Counsel to approve this template once before any pitch goes out.
+**Status:** ON HOLD. Do not send. The tentative tract map is **not yet approved** (checked 2026-12-03, see below). Counsel to approve this template once before any pitch goes out.
+
+## Record check, 2026-12-03
+
+| Item | Value | Source |
+|---|---|---|
+| Tract map no. | TTR 85173 | AC Westwood investor update (Jul 2026), Bowery appraisal package |
+| Planning case no. | P2026-0186 (SB 684 Planning submission) | Lopez Architects project list, 11/19/2026; city TTM invoice |
+| Planner | Gabriel Barreras, AICP, Senior Planner, Culver City | City email thread "3850 Westwood- SB684 Planning submission" |
+| Submitted | June 26, 2026 | AC Westwood investor update (Jul 2026) |
+| 9/17/2026 | City sent consolidated comments, including **revisions needed to the SB 684 subdivision map** | City email, 9/17/2026 |
+| 11/13/2026 | Map and architectural drawings revised; waiting on the SCE easement map before **resubmitting** the package | Lopez project list, 11/19/2026 |
+| 11/17/2026 | "Preliminary approval" from the planner expected in **about 30 days** | Lopez project list, 11/19/2026 |
+| Approval date | **None yet.** No approval letter or approval email found | Gmail search, 12/3/2026 |
+
+Once the city issues the approval letter, fill in the approval date and confirm "first" with the planner in writing. The pitch can go out after that, as "Tentative Tract Map No. 85173 (Case P2026-0186), approved [date]".
 **Prepared:** 2026-12-03
 **Spokespeople:** Oliver Thornton (lead), RC Thornton (construction and design)
 
