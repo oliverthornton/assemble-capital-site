@@ -741,6 +741,11 @@
       "source": "/submit-deal",
       "destination": "/submit-a-deal.html",
       "permanent": true
+    },
+    {
+      "source": "/press",
+      "destination": "/press.html",
+      "permanent": true
     }
   ],
   "rewrites": [
