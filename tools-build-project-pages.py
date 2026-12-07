@@ -74,7 +74,7 @@ PROJECTS = [
     ),
     dict(
         slug="the-helms-vi", name="The Helms VI", addr="3562 Helms Ave", entity="AC VII LLC",
-        hero="helms-hd.jpg", hero_alt="Conceptual exterior rendering of The Helms VI, six fee-simple homes at 3562 Helms Ave, Culver City",
+        hero="helms-aerial-hd.jpg", hero_pos="center 35%", hero_alt="Conceptual aerial rendering of The Helms VI, six fee-simple homes with rooftop decks at 3562 Helms Ave, Culver City",
         status="Tract map filed", homes="6",
         ledger=[("6", "Fee-simple homes"), ("SB 684", "Ministerial pathway"), ("Map filed", "Current stage"), ("Q1 2028", "Target sellout (est.)")],
         lede="Six fee-simple homes on a Culver City flats lot, with its tentative tract map filed.",
@@ -93,7 +93,7 @@ PROJECTS = [
                ("Design", "Shared organic-modern concept; final plans in progress"),
                ("Developer &amp; builder", "Thornton Development Group"), ("Status", "Tentative tract map filed"),
                ("Target sellout", "Q1 2028 (est.)")],
-        stage=1, gallery_ext=[("helms-hd.jpg", "Exterior concept")], interiors=True,
+        stage=1, gallery_ext=[("helms-aerial-hd.jpg", "Aerial concept"), ("helms-street.jpg", "Street view concept"), ("helms-rooftop.jpg", "Rooftop deck concept")], interiors=True, skip_interiors=("rooftop-deck",),
     ),
     dict(
         slug="the-sentney-vi", name="The Sentney VI", addr="3011 Sentney Ave", entity="AC VIII LLC",
@@ -278,7 +278,7 @@ def gallery(p):
     items = [(f"../assets/img/{f}", f"../assets/img/{f}", f"{p['name']}: {lab.lower()} (conceptual rendering)") for f, lab in p["gallery_ext"]]
     if p["interiors"]:
         items += [(f"../assets/img/concepts/sb684-{k}.jpg", f"../assets/img/concepts/thumbs/sb684-{k}.jpg",
-                   f"Interior concept: {lab.lower()}, {fl.lower()}") for k, lab, fl in INTERIORS]
+                   f"Interior concept: {lab.lower()}, {fl.lower()}") for k, lab, fl in INTERIORS if k not in p.get("skip_interiors", ())]
     n = len(items)
     btns = "\n".join(f'        <button type="button" data-full="{full}" aria-label="View image {i} of {n}"><img src="{th}" alt="{H.escape(alt, quote=True)}" loading="lazy"></button>'
                      for i, (full, th, alt) in enumerate(items, 1))
