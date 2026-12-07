@@ -47,7 +47,7 @@ PROJECTS = [
                ("Third floor", "Primary suite with walk-in closet and balcony"),
                ("Developer &amp; builder", "Thornton Development Group"), ("Status", "Tentative tract map in city review (Case No. P2026-0186)"),
                ("Construction start", "2027 (est.)"), ("Target sellout", "Q4 2027 (est.)")],
-        stage=1, gallery_ext=[("culver-vi-aerial-hd.jpg", "Aerial concept"), ("culver-vi-street.jpg", "Street view concept"), ("culver-vi-rooftop.jpg", "Rooftop deck concept")], interiors=True,
+        stage=1, gallery_ext=[("culver-vi-aerial-hd.jpg", "Aerial concept"), ("culver-vi-street.jpg", "Street view concept"), ("culver-vi-rooftop.jpg", "Rooftop deck concept")], interiors=True, skip_interiors=("rooftop-deck",),
     ),
     dict(
         slug="the-harter-v", name="The Harter V", addr="4058 Harter Ave", entity="AC VI LLC",
