@@ -434,7 +434,7 @@ P = [
    badge='Refinanced &amp; Held &middot; 14 Units',
    years='2023 &ndash; present',
    strategy='Ground-up multifamily',
-   status='Refinanced &amp; held',
+   status='Refinanced &amp; Held',
    cost='',
    exit='',
    profit='',
@@ -463,7 +463,7 @@ P = [
    badge='Refinanced &amp; Held &middot; 5 Units',
    years='2023 &ndash; present',
    strategy='Ground-up multifamily',
-   status='Refinanced &amp; held',
+   status='Refinanced &amp; Held',
    cost='',
    exit='',
    profit='',
@@ -492,7 +492,7 @@ P = [
    badge='Refinanced &amp; Held &middot; 4 Units',
    years='2023 &ndash; present',
    strategy='Ground-up multifamily',
-   status='Refinanced &amp; held',
+   status='Refinanced &amp; Held',
    cost='',
    exit='',
    profit='',
@@ -797,7 +797,7 @@ def build(p, prev, nxt):
 </section>'''
     else:
         held = "held" in p["status"].lower()
-        result = "Refinanced &amp; held" if held else (f'Sold &mdash; {p["exit"]}' if p["exit"] else p["status"])
+        result = "Refinanced &amp; Held" if held else (f'Sold &mdash; {p["exit"]}' if p["exit"] else p["status"])
         returns_section = f'''
 <!-- OUTCOME -->
 <section>
@@ -858,7 +858,7 @@ def build(p, prev, nxt):
   <div class="bg" style="background-image:url('../assets/img/{p["hero"]}')"></div>
   <div class="wrap">
     <p class="eyebrow">{CATS[p["cat"]]} &middot; {p["sub"]}</p>
-    <h1 class="display">{name}</h1>
+    <h1 class="display">&ldquo;{name}&rdquo;</h1>
     <p class="sub">{p["addr"]} &middot; {p["badge"]} &middot; {p["years"]}</p>
   </div>
 </section>
@@ -921,8 +921,8 @@ def build(p, prev, nxt):
 
 <!-- PREV / NEXT -->
 <nav class="pn-nav" aria-label="Property navigation">
-  <a class="prev" href="{prev["slug"]}.html"><span class="k">&larr; Previous</span><span class="n">{prev["name"]}</span></a>
-  <a class="next" href="{nxt["slug"]}.html"><span class="k">Next &rarr;</span><span class="n">{nxt["name"]}</span></a>
+  <a class="prev" href="{prev["slug"]}.html"><span class="k">&larr; Previous</span><span class="n">&ldquo;{prev["name"]}&rdquo;</span></a>
+  <a class="next" href="{nxt["slug"]}.html"><span class="k">Next &rarr;</span><span class="n">&ldquo;{nxt["name"]}&rdquo;</span></a>
 </nav>
 
 </main>

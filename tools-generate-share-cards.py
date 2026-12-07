@@ -157,7 +157,7 @@ def attr(s, name):
 
 def property_card(path, s):
     slug = os.path.basename(path)[:-5]
-    name = re.sub(r"<[^>]+>", "", re.search(r"<h1[^>]*>(.*?)</h1>", s, re.S).group(1)).strip()
+    name = re.sub(r"<[^>]+>|&[lr]dquo;", "", re.search(r"<h1[^>]*>(.*?)</h1>", s, re.S).group(1)).strip()
     words = name.split(" ", 1)
     head = f"{words[0]} <em>{words[1]}</em>" if words[0] == "The" and len(words) > 1 else f"<em>{name}</em>"
     kind = re.search(r'class="eyebrow">([^<]*)', s).group(1).strip()
