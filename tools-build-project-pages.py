@@ -74,7 +74,7 @@ PROJECTS = [
     ),
     dict(
         slug="the-helms-vi", name="The Helms VI", addr="3562 Helms Ave", entity="AC VII LLC",
-        hero="helms-aerial-hd.jpg", hero_pos="center 35%", hero_alt="Conceptual aerial rendering of The Helms VI, six fee-simple homes with rooftop decks at 3562 Helms Ave, Culver City",
+        hero="helms-hero-hd.jpg", hero_pos="center 30%", hero_alt="Conceptual aerial street-front rendering of The Helms VI, six fee-simple homes with rooftop decks at 3562 Helms Ave, Culver City",
         status="Tract Map Filed", homes="6",
         ledger=[("6", "Fee-simple homes"), ("SB 684", "Ministerial pathway"), ("Map Filed", "Current stage"), ("Q1 2028", "Target sellout (est.)")],
         lede="Six fee-simple homes on a Culver City flats lot, with its tentative tract map filed.",
@@ -93,7 +93,7 @@ PROJECTS = [
                ("Design", "Shared organic-modern concept; final plans in progress"),
                ("Developer &amp; builder", "Thornton Development Group"), ("Status", "Tentative Tract Map Filed"),
                ("Target sellout", "Q1 2028 (est.)")],
-        stage=1, gallery_ext=[("helms-aerial-hd.jpg", "Aerial concept"), ("helms-street.jpg", "Street view concept"), ("helms-rooftop.jpg", "Rooftop deck concept")], interiors=True, skip_interiors=("rooftop-deck",),
+        stage=1, gallery_ext=[("helms-hero-hd.jpg", "Aerial street-front concept"), ("helms-aerial-hd.jpg", "Aerial concept, second view"), ("helms-street.jpg", "Street view concept"), ("helms-rooftop.jpg", "Rooftop deck concept")], interiors=True, skip_interiors=("rooftop-deck",),
     ),
     dict(
         slug="the-sentney-vi", name="The Sentney VI", addr="3011 Sentney Ave", entity="AC VIII LLC",
