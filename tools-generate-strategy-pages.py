@@ -255,7 +255,7 @@ dict(slug="infill-subdivisions", eyebrow="Strategy 01 &middot; SB&ndash;684 / SB
          "Three of the active projects carry construction cost above current loan commitments; "
          "each requires a construction refinancing, and investor-level return projections are "
          "intentionally withheld until that capitalization is reconciled."],
-  ent=[card("westwood.jpg","&ldquo;The Culver VI&rdquo;","3850 Westwood &middot; Culver City &middot; AC III LLC","In Entitlements","../portfolio.html",[("Q4 2027","Target sellout"),("Fee-simple","Exit")]),
+  ent=[card("culver-vi-aerial.jpg","&ldquo;The Culver VI&rdquo;","3850 Westwood &middot; Culver City &middot; AC III LLC","In Entitlements","../portfolio.html",[("Q4 2027","Target sellout"),("Fee-simple","Exit")]),
        card("harter-render.jpg","&ldquo;The Harter V&rdquo;","4058 Harter &middot; Culver City &middot; AC VI LLC","In Entitlements","../portfolio.html",[("Q1 2028","Target sellout"),("Fee-simple","Exit")]),
        card("helms-render.jpg","&ldquo;The Helms VI&rdquo;","3562 Helms &middot; Culver City &middot; AC VII LLC","In Entitlements","../portfolio.html",[("Q1 2028","Target sellout"),("Fee-simple","Exit")]),
        card("sentney-wide.jpg","&ldquo;The Sentney VI&rdquo;","3011 Sentney Ave &middot; Culver City &middot; AC VIII LLC &middot; 6 homes, ~1,300 SF each","In Acquisition","../portfolio.html",[("2029","Target sellout"),("Fee-simple","Exit")])],

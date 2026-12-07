@@ -26,7 +26,7 @@ INTERIORS = [  # (file stem, label, floor)
 PROJECTS = [
     dict(
         slug="the-culver-vi", name="The Culver VI", addr="3850 Westwood Blvd", entity="AC III LLC",
-        hero="westwood-hd.jpg", hero_alt="Conceptual exterior rendering of The Culver VI, six fee-simple homes at 3850 Westwood Blvd, Culver City",
+        hero="culver-vi-aerial-hd.jpg", hero_pos="center 28%", hero_alt="Conceptual aerial rendering of The Culver VI, six fee-simple homes with rooftop decks at 3850 Westwood Blvd, Culver City",
         status="Tentative map in city review", homes="6",
         ledger=[("6", "Fee-simple homes"), ("3 / 3.5", "Bedrooms / baths (concept)"), ("In review", "Tentative tract map"), ("Q4 2027", "Target sellout (est.)")],
         lede="Six new fee-simple homes on a single Culver City lot, and, to our knowledge, the first SB&nbsp;684 subdivision application filed in the city.",
@@ -47,7 +47,7 @@ PROJECTS = [
                ("Third floor", "Primary suite with walk-in closet and balcony"),
                ("Developer &amp; builder", "Thornton Development Group"), ("Status", "Tentative tract map in city review (Case No. P2026-0186)"),
                ("Construction start", "2027 (est.)"), ("Target sellout", "Q4 2027 (est.)")],
-        stage=1, gallery_ext=[("westwood-hd.jpg", "Exterior concept")], interiors=True,
+        stage=1, gallery_ext=[("culver-vi-aerial-hd.jpg", "Aerial concept"), ("culver-vi-street.jpg", "Street view concept"), ("culver-vi-rooftop.jpg", "Rooftop deck concept")], interiors=True,
     ),
     dict(
         slug="the-harter-v", name="The Harter V", addr="4058 Harter Ave", entity="AC VI LLC",
