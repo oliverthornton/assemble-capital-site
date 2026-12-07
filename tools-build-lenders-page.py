@@ -52,11 +52,11 @@ ICON = {
 # Pipeline tracker: stage index reached (0 Acquisition … 4 Sellout); `now` is the active stage
 STAGES = ["Acquisition", "Entitlement", "Permits", "Construction", "Sellout"]
 PIPELINE = [
-    ("The Culver VI", "properties/the-culver-vi.html", "3850 Westwood Blvd", 6, 2, "Tentative map approved"),
+    ("The Culver VI", "properties/the-culver-vi.html", "3850 Westwood Blvd", 6, 1, "Tentative map in city review"),
     ("The Harter V", "properties/the-harter-v.html", "4058 Harter Ave", 5, 1, "In entitlement"),
     ("The Helms VI", "properties/the-helms-vi.html", "3562 Helms Ave", 6, 1, "Tentative map filed"),
-    ("The Sentney VI", "properties/the-sentney-vi.html", "3011 Sentney Ave", 6, 0, "In escrow"),
-    ("The Galvin VIII", "properties/the-galvin-viii.html", "Galvin Ave", 8, 0, "In escrow"),
+    ("The Sentney VI", "properties/the-sentney-vi.html", "3011 Sentney Ave", 6, 1, "Acquired · in entitlement"),
+    ("The Galvin VIII", "properties/the-galvin-viii.html", "10760 Galvin Ave", 8, 0, "In contract · closing Q1 2027"),
 ]
 
 
@@ -223,11 +223,11 @@ def main_html():
     </div>
     {pipeline_tracker()}
     <div class="grid-3 reveal" style="margin-top:2.4rem">
-      <a class="photo-card" href="properties/the-culver-vi.html"><div class="frame"><span class="tag">Map Approved</span><img src="assets/img/westwood-hd.jpg" alt="The Culver VI conceptual rendering" loading="lazy"></div><div class="meta"><div class="name">The Culver VI</div><div class="sub">3850 Westwood Blvd &middot; 6 homes</div></div></a>
+      <a class="photo-card" href="properties/the-culver-vi.html"><div class="frame"><span class="tag">Map In Review</span><img src="assets/img/westwood-hd.jpg" alt="The Culver VI conceptual rendering" loading="lazy"></div><div class="meta"><div class="name">The Culver VI</div><div class="sub">3850 Westwood Blvd &middot; 6 homes</div></div></a>
       <a class="photo-card" href="properties/the-harter-v.html"><div class="frame"><span class="tag">In Entitlement</span><img src="assets/img/harter-hd.jpg" alt="The Harter V conceptual rendering" loading="lazy"></div><div class="meta"><div class="name">The Harter V</div><div class="sub">4058 Harter Ave &middot; 5 homes</div></div></a>
       <a class="photo-card" href="properties/the-helms-vi.html"><div class="frame"><span class="tag">Map Filed</span><img src="assets/img/helms-hd.jpg" alt="The Helms VI conceptual rendering" loading="lazy"></div><div class="meta"><div class="name">The Helms VI</div><div class="sub">3562 Helms Ave &middot; 6 homes</div></div></a>
-      <a class="photo-card" href="properties/the-sentney-vi.html"><div class="frame"><span class="tag">In Escrow</span><img src="assets/img/sentney-wide.jpg" alt="The Sentney VI conceptual aerial rendering" loading="lazy"></div><div class="meta"><div class="name">The Sentney VI</div><div class="sub">3011 Sentney Ave &middot; 6 homes</div></div></a>
-      <a class="photo-card" href="properties/the-galvin-viii.html"><div class="frame"><span class="tag">In Escrow</span><img src="assets/img/galvin-wide.jpg" alt="The Galvin VIII conceptual aerial rendering" loading="lazy"></div><div class="meta"><div class="name">The Galvin VIII</div><div class="sub">Galvin Ave &middot; 8 homes</div></div></a>
+      <a class="photo-card" href="properties/the-sentney-vi.html"><div class="frame"><span class="tag">In Entitlements</span><img src="assets/img/sentney-wide.jpg" alt="The Sentney VI conceptual aerial rendering" loading="lazy"></div><div class="meta"><div class="name">The Sentney VI</div><div class="sub">3011 Sentney Ave &middot; 6 homes</div></div></a>
+      <a class="photo-card" href="properties/the-galvin-viii.html"><div class="frame"><span class="tag">In Contract</span><img src="assets/img/galvin-wide.jpg" alt="The Galvin VIII conceptual aerial rendering" loading="lazy"></div><div class="meta"><div class="name">The Galvin VIII</div><div class="sub">10760 Galvin Ave &middot; 8 homes</div></div></a>
     </div>
   </div>
 </section>
