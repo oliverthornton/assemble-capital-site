@@ -13,7 +13,8 @@
 .stignore
 .stfolder/
 .review-drafts/
-.claude/
+.claude/*
+!.claude/skills/
 
 # local preview/verification screenshots
 .preview-*.png
