@@ -14,10 +14,12 @@ import os
 SITE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(SITE, "strategies")
 
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+FONTS = ('<link rel="preload" href="../fonts/cormorant-garamond-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
+ '<link rel="preload" href="../fonts/cormorant-garamond-italic.woff2" as="font" type="font/woff2" crossorigin>\n'
+ '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
  '<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&'
- 'family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Special+Elite&'
+ 'family=Special+Elite&'
  'display=swap" rel="stylesheet">')
 FAVICON = '<link rel="icon" href="../assets/img/logo/favicon-v2.png">'
 MONO = '<img class="emblem" src="../assets/img/logo/emblem-white-v2.png" alt="" aria-hidden="true">'
@@ -372,7 +374,7 @@ def build(s):
 <meta name="twitter:description" content="{s['sub']}">
 <meta name="twitter:image" content="https://assemble.capital/assets/img/{s['hero']}">
 {FONTS}
-<link rel="stylesheet" href="../css/style.css?v=46">
+<link rel="stylesheet" href="../css/style.css?v=47">
 {FAVICON}
 </head>
 <body>

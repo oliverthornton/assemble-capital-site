@@ -8,6 +8,23 @@ if (head && !head.classList.contains('always-solid')) {
   window.addEventListener('scroll', onScroll, { passive: true });
 }
 
+// Modal helper: make everything outside `keep` inert, so Tab and screen
+// readers stay inside an open menu or dialog. Returns an undo function.
+const isolate = (keep) => {
+  const marked = [];
+  keep.forEach((el) => {
+    for (let node = el; node && node !== document.body; node = node.parentElement) {
+      const parent = node.parentElement;
+      if (!parent) break;
+      [...parent.children].forEach((sib) => {
+        if (sib.inert || keep.some((k) => sib.contains(k)) || sib.tagName === 'SCRIPT') return;
+        sib.inert = true; marked.push(sib);
+      });
+    }
+  });
+  return () => marked.forEach((el) => { el.inert = false; });
+};
+
 // Primary navigation: full-screen menu on small screens, grouped dropdowns everywhere
 const menuBtn = document.querySelector('.menu-btn');
 const nav = document.querySelector('.site-nav');
@@ -18,12 +35,14 @@ if (menuBtn && nav) {
     g.classList.remove('open');
     const t = g.querySelector('.nav-dd-toggle'); if (t) t.setAttribute('aria-expanded', 'false');
   });
+  let release = null;
   const setOpen = (open) => {
     nav.classList.toggle('open', open);
     document.body.classList.toggle('nav-locked', open);
     menuBtn.textContent = open ? 'Close' : 'Menu';
     menuBtn.setAttribute('aria-expanded', open);
-    if (!open) closeGroups();
+    if (open && !release) release = isolate([menuBtn, nav]);
+    if (!open) { release?.(); release = null; closeGroups(); }
   };
   menuBtn.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
   groups.forEach((g) => {
@@ -40,31 +59,19 @@ if (menuBtn && nav) {
   nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (nav.classList.contains('open')) setOpen(false); else closeGroups();
+    if (nav.classList.contains('open')) { setOpen(false); menuBtn.focus(); } else closeGroups();
   });
   document.addEventListener('click', (e) => { if (!nav.contains(e.target) && !nav.classList.contains('open')) closeGroups(); });
 }
 
-// Scroll reveals — with fallbacks so content can never stay hidden
-const reveals = document.querySelectorAll('.reveal');
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-  reveals.forEach((el) => io.observe(el));
-  // Safety net: reveal anything already on screen shortly after load
-  setTimeout(() => {
-    reveals.forEach((el) => {
-      if (!el.classList.contains('in') && el.getBoundingClientRect().top < window.innerHeight) {
-        el.classList.add('in');
-      }
-    });
-  }, 900);
-} else {
-  reveals.forEach((el) => el.classList.add('in'));
-}
+// Scrollable tables: keyboard users can reach and scroll them (axe scrollable-region-focusable)
+document.querySelectorAll('.table-scroll').forEach((box) => {
+  const table = box.querySelector('table');
+  const cap = table?.querySelector('caption')?.textContent.trim();
+  box.setAttribute('tabindex', '0');
+  box.setAttribute('role', 'region');
+  box.setAttribute('aria-label', cap || table?.getAttribute('aria-label') || 'Scrollable table');
+});
 
 // Project carousel
 document.querySelectorAll('[data-carousel]').forEach((carousel) => {
@@ -74,23 +81,16 @@ document.querySelectorAll('[data-carousel]').forEach((carousel) => {
   const next = carousel.querySelector('.c-next');
   if (!slides.length) return;
   let i = 0;
-  let timer = null;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Manual only: no autoplay, so nothing moves on its own (WCAG 2.2.2)
   const show = (n) => {
     i = (n + slides.length) % slides.length;
     slides.forEach((s, k) => s.classList.toggle('is-active', k === i));
     if (count) count.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
   };
-  const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
-  const start = () => { if (!reduced && !timer) timer = setInterval(() => show(i + 1), 6000); };
 
-  prev?.addEventListener('click', () => { stop(); show(i - 1); start(); });
-  next?.addEventListener('click', () => { stop(); show(i + 1); start(); });
-  carousel.addEventListener('mouseenter', stop);
-  carousel.addEventListener('mouseleave', start);
-  carousel.addEventListener('focusin', stop);
-  carousel.addEventListener('focusout', start);
+  prev?.addEventListener('click', () => show(i - 1));
+  next?.addEventListener('click', () => show(i + 1));
 
   // basic swipe support
   let x0 = null;
@@ -98,12 +98,11 @@ document.querySelectorAll('[data-carousel]').forEach((carousel) => {
   carousel.addEventListener('pointerup', (e) => {
     if (x0 === null) return;
     const dx = e.clientX - x0;
-    if (Math.abs(dx) > 45) { stop(); show(i + (dx < 0 ? 1 : -1)); start(); }
+    if (Math.abs(dx) > 45) show(i + (dx < 0 ? 1 : -1));
     x0 = null;
   }, { passive: true });
 
   show(0);
-  start();
 });
 
 // Property gallery lightbox
@@ -120,6 +119,7 @@ document.querySelectorAll('[data-carousel]').forEach((carousel) => {
   const count = box.querySelector('.lb-count');
   let i = 0;
   let lastFocus = null;
+  let release = null;
 
   const render = () => {
     view.src = shots[i].src;
@@ -131,11 +131,13 @@ document.querySelectorAll('[data-carousel]').forEach((carousel) => {
     i = n; render();
     box.classList.add('open');
     document.body.style.overflow = 'hidden';
+    release = isolate([box]);
     box.querySelector('.lb-close').focus();
   };
   const close = () => {
     box.classList.remove('open');
     document.body.style.overflow = '';
+    release?.(); release = null;
     lastFocus?.focus();
   };
   const step = (d) => { i = (i + d + shots.length) % shots.length; render(); };
@@ -242,7 +244,7 @@ const INTAKE = {
     b.addEventListener('click', () => {
       const open = grid.classList.toggle('expanded');
       b.textContent = open ? 'Show fewer' : label;
-      if (!open) grid.closest('section').scrollIntoView({ behavior: 'smooth' });
+      if (!open) grid.closest('section').scrollIntoView();
     });
   });
 })();
