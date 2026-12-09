@@ -88,13 +88,31 @@
     window.gtag('js', new Date());
     window.gtag('config', MEASUREMENT_ID);
 
+    // gtag.js is the heaviest main-thread script on the site (~150 ms long
+    // task, 184 kB). Calls above queue in dataLayer, so it is requested only
+    // after the page has loaded and the browser is idle; nothing is lost.
     var src = 'https://www.googletagmanager.com/gtag/js?id=' + MEASUREMENT_ID;
-    var already = document.querySelector('script[src="' + src + '"]');
-    if (!already) {
+    var injected = false;
+    var inject = function () {
+      if (injected) return;
+      injected = true;
+      if (document.querySelector('script[src="' + src + '"]')) return;
       var script = document.createElement('script');
       script.async = true;
       script.src = src;
       document.head.appendChild(script);
+    };
+    var whenIdle = function () {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(inject, { timeout: 3000 });
+      } else {
+        setTimeout(inject, 1500);
+      }
+    };
+    if (document.readyState === 'complete' || typeof window.addEventListener !== 'function') {
+      whenIdle();
+    } else {
+      window.addEventListener('load', whenIdle, { once: true });
     }
   }
 

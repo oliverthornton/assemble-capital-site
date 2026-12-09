@@ -26,7 +26,8 @@
 <link rel="preload" href="../fonts/cormorant-garamond-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/cormorant-garamond-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=47">
+<link rel="preload" as="image" href="../assets/img/culver-m.webp" media="(max-width: 828px)" fetchpriority="high" data-seo="auto">
+<link rel="stylesheet" href="../css/style.css?v=48">
 <link rel="icon" href="../assets/img/logo/favicon-v2.png">
 <script type="application/ld+json">
 {
@@ -136,7 +137,7 @@
 <header class="site-head">
   <div class="bar">
     <a class="lockup" href="/" aria-label="Assemble Capital home">
-      <img class="emblem" src="../assets/img/logo/emblem-white-v2.png" alt="" aria-hidden="true">
+      <img class="emblem" src="../assets/img/logo/emblem-white-v2-144.png" width="44" height="44" alt="" aria-hidden="true">
       <span class="word">Assemble<br>Capital</span>
     </a>
     <button class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
@@ -207,7 +208,7 @@
 <main id="main">
 
 <section class="hero short" style="padding:0">
-  <div class="bg" style="background-image:url('../assets/img/culver.webp')"></div>
+  <div class="bg" style="--hero-m:url('/assets/img/culver-m.webp');background-image:url('../assets/img/culver.webp')"></div>
   <div class="wrap">
     <p class="eyebrow">Learning Center</p>
     <h1 class="display">How Fee-Simple Small-Lot Homes Are Priced</h1>
@@ -329,12 +330,12 @@ No. Prices depend on the market at the time of sale, and finished homes can sell
 </main>
 
 <footer class="site-foot">
-  <img class="watermark" src="../assets/img/logo/emblem-white-v2.png" alt="" aria-hidden="true">
+  <img class="watermark" src="../assets/img/logo/emblem-white-v2.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
         <a class="lockup" href="/" style="color:var(--paper);margin-bottom:1.2rem">
-          <img class="emblem" src="../assets/img/logo/emblem-white-v2.png" alt="" aria-hidden="true">
+          <img class="emblem" src="../assets/img/logo/emblem-white-v2-144.png" width="44" height="44" alt="" aria-hidden="true">
           <span class="word">Assemble<br>Capital</span>
         </a>
         <p style="font-size:.85rem;color:rgba(248,248,248,.7);max-width:22rem;margin-top:1.2rem">A Los Angeles real estate syndication and development firm.<br>9000 Sunset Blvd #3, Los Angeles, CA 90069</p>
@@ -415,6 +416,6 @@ No. Prices depend on the market at the time of sale, and finished homes can sell
   </div>
 </footer>
 
-<script src="../js/main.js?v=8"></script>
+<script src="../js/main.js?v=9"></script>
 </body>
 </html>
