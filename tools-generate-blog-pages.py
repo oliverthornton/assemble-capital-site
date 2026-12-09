@@ -249,7 +249,7 @@ def build_post(p):
 <meta name="twitter:image" content="{abs_image_url}">
 <meta name="twitter:image:alt" content="Los Angeles residential development project photograph accompanying &ldquo;{title}&rdquo;">
 {FONTS}
-<link rel="stylesheet" href="../css/style.css?v=47">
+<link rel="stylesheet" href="../css/style.css?v=48">
 {FAVICON}
 <script type="application/ld+json">
 {jsonld_str}
@@ -264,7 +264,7 @@ def build_post(p):
 <main id="main">
 
 <section class="hero short" style="padding:0">
-  <div class="bg" style="background-image:url('../{hero}')"></div>
+  <div class="bg" style="--hero-m:url('/{os.path.splitext(hero)[0]}-m.webp');background-image:url('../{hero}')"></div>
   <div class="wrap">
     <p class="eyebrow">{eyebrow}</p>
     <h1 class="display">{title}</h1>
@@ -297,7 +297,7 @@ def build_post(p):
 
 {footer()}
 
-<script src="../js/main.js?v=8"></script>
+<script src="../js/main.js?v=9"></script>
 </body>
 </html>
 '''
@@ -338,7 +338,7 @@ def build_index(posts):
 <meta name="twitter:description" content="Notes on Los Angeles residential investment, development, and syndication from the Assemble Capital team.">
 <meta name="twitter:image" content="{BASE_URL}/{LOGO_PATH}">
 {FONTS}
-<link rel="stylesheet" href="../css/style.css?v=47">
+<link rel="stylesheet" href="../css/style.css?v=48">
 {FAVICON}
 {GA4}
 </head>
@@ -367,7 +367,7 @@ def build_index(posts):
 
 {footer()}
 
-<script src="../js/main.js?v=8"></script>
+<script src="../js/main.js?v=9"></script>
 </body>
 </html>
 '''

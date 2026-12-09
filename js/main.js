@@ -3,7 +3,11 @@
 // Header: transparent over hero, solid after scroll
 const head = document.querySelector('.site-head');
 if (head && !head.classList.contains('always-solid')) {
-  const onScroll = () => head.classList.toggle('solid', window.scrollY > 40);
+  // One class toggle per frame at most. The first check waits for the first
+  // frame, so it doesn't force a layout while the page is still parsing.
+  let queued = false;
+  const update = () => { queued = false; head.classList.toggle('solid', window.scrollY > 40); };
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 }
@@ -189,15 +193,56 @@ const INTAKE = {
   }
 
   // Fallback: the inquiry form composes an email to the firm.
-  // The form uses novalidate, so an empty or invalid submit still opens the
-  // mail draft. generate_lead waits until the required fields pass constraint
-  // validation, and a second submit on the same page view does not count again.
+  // The form uses novalidate so the page, not the browser, reports problems:
+  // an invalid submit marks the fields, says which ones in the status line and
+  // moves focus to the first; no mail draft opens until the form is valid.
+  // generate_lead counts once per page view, on the first valid submit.
   const form = document.querySelector('form.inquiry:not(.deal-form)');
   if (!form || form.dataset.gaLeadBound) return;
   form.dataset.gaLeadBound = '1';
   let leadCounted = false;
+  const status = typeof form.querySelector === 'function' ? form.querySelector('.form-status') : null;
+  const say = (msg, isError) => {
+    if (!status) return;
+    status.textContent = msg;
+    status.classList.toggle('is-error', Boolean(isError));
+  };
+  const labelFor = (el) => {
+    const group = el.closest && el.closest('[aria-labelledby]');
+    if (group && group.dataset.errorLabel) return group.dataset.errorLabel;
+    const byId = group && document.getElementById(group.getAttribute('aria-labelledby'));
+    const own = el.id && form.querySelector('label[for="' + el.id + '"]');
+    return ((byId || own || {}).textContent || el.name || '').replace(/\s*\(optional\)\s*/i, '').replace(/\?$/, '').trim();
+  };
+  const invalidFields = () => Array.prototype.filter.call(form.elements || [], (el) => el.validity && !el.validity.valid);
+  const markInvalid = () => {
+    const bad = invalidFields();
+    const seen = {};
+    const names = [];
+    bad.forEach((el) => {
+      el.setAttribute('aria-invalid', 'true');
+      const key = el.type === 'radio' ? 'radio:' + el.name : el.name;
+      if (seen[key]) return;
+      seen[key] = true;
+      names.push(el.type === 'email' && el.value ? 'Email (check the address)' : labelFor(el));
+    });
+    say('Please complete: ' + names.join(', ') + '.', true);
+    if (bad[0] && typeof bad[0].focus === 'function') bad[0].focus();
+  };
+  const clearMark = (e) => {
+    const el = e.target;
+    if (!el || !el.validity) return;
+    const peers = el.type === 'radio' ? form.querySelectorAll('input[name="' + el.name + '"]') : [el];
+    Array.prototype.forEach.call(peers, (p) => { if (p.validity.valid) p.removeAttribute('aria-invalid'); });
+  };
+  form.addEventListener('input', clearMark);
+  form.addEventListener('change', clearMark);
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
+      markInvalid();
+      return;
+    }
     const d = new FormData(form);
     const v = (k) => d.get(k) || 'Not specified';
     const subject = encodeURIComponent('Investor network — ' + d.get('first') + ' ' + d.get('last'));
@@ -213,10 +258,11 @@ const INTAKE = {
       (d.get('referred') ? '\nReferred by: ' + d.get('referred') : '') +
       '\n\n' + (d.get('message') || '')
     );
-    if (!leadCounted && typeof form.checkValidity === 'function' && form.checkValidity()) {
+    if (!leadCounted) {
       leadCounted = true;
       track('generate_lead', { form_name: 'investor_network' });
     }
+    say('Your email app should open with the message ready to send. If it doesn’t, email us at info@assemble.capital.');
     window.location.href = 'mailto:info@assemble.capital?subject=' + subject + '&body=' + body;
   });
 })();
