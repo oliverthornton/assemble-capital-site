@@ -192,20 +192,30 @@ const INTAKE = {
     });
   }
 
-  // Fallback: the inquiry form composes an email to the firm.
+  // Investor-network form. It posts to /api/contact, which emails the firm through
+  // Resend. If the server isn't set up yet (503) or can't be reached, it falls back to
+  // composing an email in the visitor's mail app, so no inquiry is lost.
   // The form uses novalidate so the page, not the browser, reports problems:
   // an invalid submit marks the fields, says which ones in the status line and
-  // moves focus to the first; no mail draft opens until the form is valid.
-  // generate_lead counts once per page view, on the first valid submit.
+  // moves focus to the first. generate_lead counts once per page view, on the first
+  // inquiry that is sent or handed to the mail app.
   const form = document.querySelector('form.inquiry:not(.deal-form)');
   if (!form || form.dataset.gaLeadBound) return;
   form.dataset.gaLeadBound = '1';
   let leadCounted = false;
+  let inFlight = false;
+  const startedAt = Date.now();
   const status = typeof form.querySelector === 'function' ? form.querySelector('.form-status') : null;
+  const button = typeof form.querySelector === 'function' ? form.querySelector('button[type="submit"]') : null;
   const say = (msg, isError) => {
     if (!status) return;
     status.textContent = msg;
     status.classList.toggle('is-error', Boolean(isError));
+  };
+  const countLead = () => {
+    if (leadCounted) return;
+    leadCounted = true;
+    track('generate_lead', { form_name: 'investor_network' });
   };
   const labelFor = (el) => {
     const group = el.closest && el.closest('[aria-labelledby]');
@@ -235,35 +245,76 @@ const INTAKE = {
     const peers = el.type === 'radio' ? form.querySelectorAll('input[name="' + el.name + '"]') : [el];
     Array.prototype.forEach.call(peers, (p) => { if (p.validity.valid) p.removeAttribute('aria-invalid'); });
   };
+  const collect = () => {
+    const d = new FormData(form);
+    const str = (k) => (d.get(k) || '').toString().trim();
+    return {
+      first: str('first'), last: str('last'), email: str('email'), phone: str('phone'),
+      accredited: str('accredited'), interest: d.getAll('interest').join(', '),
+      range: str('range'), experience: str('experience'), heard: str('heard'),
+      referred: str('referred'), message: str('message'),
+    };
+  };
+  const mailtoFallback = (f) => {
+    const v = (x) => x || 'Not specified';
+    const subject = encodeURIComponent('Investor network — ' + f.first + ' ' + f.last);
+    const body = encodeURIComponent(
+      'Name: ' + f.first + ' ' + f.last +
+      '\nEmail: ' + f.email +
+      '\nPhone: ' + f.phone +
+      '\nAccredited investor: ' + v(f.accredited) +
+      '\nStrategies of interest: ' + v(f.interest) +
+      '\nTypical investment size: ' + v(f.range) +
+      '\nPrivate real estate experience: ' + v(f.experience) +
+      '\nHow they heard about us: ' + v(f.heard) +
+      (f.referred ? '\nReferred by: ' + f.referred : '') +
+      '\n\n' + f.message
+    );
+    countLead();
+    say('Your email app should open with the message ready to send. If it doesn’t, email us at info@assemble.capital.');
+    window.location.href = 'mailto:info@assemble.capital?subject=' + subject + '&body=' + body;
+  };
   form.addEventListener('input', clearMark);
   form.addEventListener('change', clearMark);
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (inFlight) return;
     if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
       markInvalid();
       return;
     }
-    const d = new FormData(form);
-    const v = (k) => d.get(k) || 'Not specified';
-    const subject = encodeURIComponent('Investor network — ' + d.get('first') + ' ' + d.get('last'));
-    const body = encodeURIComponent(
-      'Name: ' + d.get('first') + ' ' + d.get('last') +
-      '\nEmail: ' + d.get('email') +
-      '\nPhone: ' + d.get('phone') +
-      '\nAccredited investor: ' + v('accredited') +
-      '\nStrategies of interest: ' + (d.getAll('interest').join(', ') || 'Not specified') +
-      '\nTypical investment size: ' + v('range') +
-      '\nPrivate real estate experience: ' + v('experience') +
-      '\nHow they heard about us: ' + v('heard') +
-      (d.get('referred') ? '\nReferred by: ' + d.get('referred') : '') +
-      '\n\n' + (d.get('message') || '')
-    );
-    if (!leadCounted) {
-      leadCounted = true;
-      track('generate_lead', { form_name: 'investor_network' });
+    const fields = collect();
+    const trap = form.elements && form.elements.website;
+    if (trap && trap.value) { say('Thank you. A principal will be in touch.'); return; }
+    if (typeof fetch !== 'function') { mailtoFallback(fields); return; }
+
+    inFlight = true;
+    if (button) button.disabled = true;
+    say('Sending…');
+    let res = null;
+    try {
+      res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ form: 'investor', fields: fields, website: trap ? trap.value : '', elapsed: Date.now() - startedAt, page: location.pathname }),
+      });
+    } catch (err) {
+      res = null;
     }
-    say('Your email app should open with the message ready to send. If it doesn’t, email us at info@assemble.capital.');
-    window.location.href = 'mailto:info@assemble.capital?subject=' + subject + '&body=' + body;
+    inFlight = false;
+    if (button) button.disabled = false;
+
+    if (res && res.ok) {
+      countLead();
+      if (typeof form.reset === 'function') form.reset();
+      say('Thank you. Your details reached our team, and a principal will be in touch within two business days.');
+      return;
+    }
+    // Not set up yet, not deployed (local preview) or unreachable: hand it to the mail app.
+    if (!res || res.status === 503 || res.status === 404 || res.status === 405) { mailtoFallback(fields); return; }
+    if (res.status === 429) { say('Too many attempts from this connection. Please wait a few minutes or email info@assemble.capital.', true); return; }
+    if (res.status === 400) { say('Something in the form didn’t go through. Please check your details, or email info@assemble.capital.', true); return; }
+    say('We couldn’t send that just now. Please email info@assemble.capital or call (310) 704-1794.', true);
   });
 })();
 

@@ -255,8 +255,9 @@ function investorForm(valid) {
   return form;
 }
 
-function loadInvestor(form) {
+function loadInvestor(form, extras = {}) {
   const sandbox = createSandbox('assemble.capital', {
+    fetch: extras.fetch,
     querySelector(sel) {
       return sel === 'form.inquiry:not(.deal-form)' ? form : null;
     },
@@ -321,6 +322,7 @@ function dealForm(overrides = {}) {
       occupancy: 'Vacant',
       deal_status: 'Off-market',
       notes: 'Tenant lease ends in June',
+      consent: overrides.consent === false ? '' : 'yes',
       ...overrides.values,
     },
     status,
@@ -362,37 +364,70 @@ function loadDeal(form, extras = {}) {
   return sandbox;
 }
 
-test('deal generate_lead fires once on the mailto success path and not on failure', () => {
+test('investor form posts to /api/contact and counts the lead once on success', async () => {
+  const calls = [];
+  const form = investorForm(true);
+  form.reset = () => { form.resetCalled = true; };
+  const sandbox = loadInvestor(form, {
+    fetch(url, opts) { calls.push({ url, body: JSON.parse(opts.body) }); return Promise.resolve({ ok: true, status: 200 }); },
+  });
+  const before = sandbox.location.href;
+  await form.handlers.submit({ preventDefault() {} });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, '/api/contact');
+  assert.equal(calls[0].body.form, 'investor');
+  assert.equal(calls[0].body.fields.email, 'investor@example.com');
+  assert.equal(calls[0].body.fields.interest, 'SB 684 / SB 1123');
+  assert.equal(typeof calls[0].body.elapsed, 'number');
+  assert.equal(sandbox.location.href, before, 'no mail draft when the server sends it');
+  assert.equal(form.resetCalled, true);
+  await form.handlers.submit({ preventDefault() {} });
+  assert.deepEqual(events(sandbox), [['event', 'generate_lead', { form_name: 'investor_network' }]]);
+  assert.equal(JSON.stringify(sandbox.dataLayer).includes('investor@example.com'), false);
+});
+
+test('investor form falls back to a mail draft when the server is not set up or unreachable', async () => {
+  for (const reply of [() => Promise.resolve({ ok: false, status: 503 }), () => Promise.reject(new TypeError('offline'))]) {
+    const form = investorForm(true);
+    const sandbox = loadInvestor(form, { fetch: reply });
+    await form.handlers.submit({ preventDefault() {} });
+    assert.match(sandbox.location.href, /^mailto:info@assemble\.capital/);
+    assert.equal(events(sandbox).length, 1);
+  }
+  const form = investorForm(true);
+  const sandbox = loadInvestor(form, { fetch: () => Promise.resolve({ ok: false, status: 502 }) });
+  const before = sandbox.location.href;
+  await form.handlers.submit({ preventDefault() {} });
+  assert.equal(sandbox.location.href, before, 'a send failure does not pretend to succeed');
+  assert.equal(events(sandbox).length, 0);
+});
+
+test('deal form falls back to a mail draft when the server is not set up', async () => {
   const form = dealForm();
-  const sandbox = loadDeal(form);
+  const sandbox = loadDeal(form, { fetch: () => Promise.resolve({ ok: false, status: 503 }) });
   const before = sandbox.location.href;
 
   form.values.name = '';
-  sandbox.advance(5000);
-  form.handlers.submit({ preventDefault() {} });
+  await form.handlers.submit({ preventDefault() {} });
   assert.equal(events(sandbox).length, 0);
   assert.equal(sandbox.location.href, before);
   assert.match(form.status.textContent, /name, email, phone/);
 
   form.values.name = 'Pat Example';
+  form.values.consent = '';
+  await form.handlers.submit({ preventDefault() {} });
+  assert.match(form.status.textContent, /authorized/);
+  form.values.consent = 'yes';
+
   form.website.value = 'https://spam.test';
-  form.handlers.submit({ preventDefault() {} });
+  await form.handlers.submit({ preventDefault() {} });
   assert.equal(events(sandbox).length, 0);
   assert.equal(sandbox.location.href, before);
 
   form.website.value = '';
-  sandbox.advance(0);
-  form.handlers.submit({ preventDefault() {} });
-  assert.equal(events(sandbox).length, 0, 'instant submit is dropped');
-
-  sandbox.advance(5000);
-  form.handlers.submit({ preventDefault() {} });
-  form.handlers.submit({ preventDefault() {} });
-  assert.deepEqual(events(sandbox), [[
-    'event',
-    'generate_lead',
-    { form_name: 'submit_a_deal' },
-  ]]);
+  await form.handlers.submit({ preventDefault() {} });
+  await form.handlers.submit({ preventDefault() {} });
+  assert.deepEqual(events(sandbox), [['event', 'generate_lead', { form_name: 'submit_a_deal' }]]);
   assert.match(sandbox.location.href, /^mailto:info@assemble\.capital/);
   const encoded = JSON.stringify(pushed(sandbox.dataLayer));
   for (const secret of ['pat@example.com', '3105550100', '1 Main St', '2,980,000', 'Tenant lease', 'Owner', 'Example Co']) {
@@ -400,46 +435,40 @@ test('deal generate_lead fires once on the mailto success path and not on failur
   }
 });
 
-test('deal generate_lead fires once after a live insert and not when the insert fails', async () => {
-  const liveSrc = dealSrc
-    .replace("SUPABASE_URL: '',", "SUPABASE_URL: 'https://example.test',")
-    .replace("SUPABASE_KEY: '',", "SUPABASE_KEY: 'anon-test-key',");
-  let fetchCalls = 0;
+test('deal form sends once, counts the lead after success and not when sending fails', async () => {
+  let calls = 0;
+  let body;
   let release;
   const pending = new Promise((resolve) => { release = resolve; });
   const form = dealForm();
   const sandbox = loadDeal(form, {
-    source: liveSrc,
-    fetch() {
-      fetchCalls += 1;
-      return pending;
-    },
+    fetch(url, opts) { calls += 1; body = JSON.parse(opts.body); return pending; },
   });
-  sandbox.advance(5000);
   const first = form.handlers.submit({ preventDefault() {} });
   const second = form.handlers.submit({ preventDefault() {} });
-  assert.equal(fetchCalls, 1);
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(calls, 1, 'a double click sends once');
   assert.equal(form.button.disabled, true);
-  release({ ok: true });
+  assert.equal(body.form, 'deal');
+  assert.equal(body.fields.address, '1 Main St, Los Angeles');
+  assert.deepEqual(body.files, []);
+  release({ ok: true, status: 200 });
   await first;
   await second;
   assert.equal(form.resetCalled, true);
-  assert.deepEqual(events(sandbox), [[
-    'event',
-    'generate_lead',
-    { form_name: 'submit_a_deal' },
-  ]]);
-  assert.equal(JSON.stringify(pushed(sandbox.dataLayer)).includes('pat@example.com'), false);
+  assert.equal(form.button.disabled, false);
+  assert.match(form.status.textContent, /received your property/);
+  assert.deepEqual(events(sandbox), [['event', 'generate_lead', { form_name: 'submit_a_deal' }]]);
 
-  const failed = dealForm();
-  const failure = loadDeal(failed, {
-    source: liveSrc,
-    fetch() { return Promise.resolve({ ok: false }); },
-  });
-  failure.advance(5000);
-  await failed.handlers.submit({ preventDefault() {} });
-  assert.equal(events(failure).length, 0);
-  assert.equal(failed.resetCalled, false);
-  assert.equal(failed.button.disabled, false);
-  assert.match(failed.status.textContent, /Something went wrong/);
+  for (const [status, text] of [[502, /Something went wrong/], [400, /didn’t go through/], [429, /Too many attempts/]]) {
+    const failed = dealForm();
+    const failure = loadDeal(failed, { fetch: () => Promise.resolve({ ok: false, status }) });
+    const before = failure.location.href;
+    await failed.handlers.submit({ preventDefault() {} });
+    assert.equal(events(failure).length, 0, String(status));
+    assert.equal(failed.resetCalled, false);
+    assert.equal(failed.button.disabled, false);
+    assert.equal(failure.location.href, before);
+    assert.match(failed.status.textContent, text);
+  }
 });
