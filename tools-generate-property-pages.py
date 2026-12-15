@@ -931,7 +931,7 @@ def build(p, prev, nxt):
 
 {footer()}
 
-<script src="../js/main.js?v=9"></script>
+<script src="../js/main.js?v=10"></script>
 </body>
 </html>
 '''

@@ -297,7 +297,7 @@ def build_post(p):
 
 {footer()}
 
-<script src="../js/main.js?v=9"></script>
+<script src="../js/main.js?v=10"></script>
 </body>
 </html>
 '''
@@ -367,7 +367,7 @@ def build_index(posts):
 
 {footer()}
 
-<script src="../js/main.js?v=9"></script>
+<script src="../js/main.js?v=10"></script>
 </body>
 </html>
 '''
