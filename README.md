@@ -8,7 +8,7 @@ Static multi-page site for assemble.capital, rebuilt July 2026.
 - `strategies.html` — Four strategies, institutional buy box, IC process, kill criteria, risk framework
 - `portfolio.html` — Current Projects (AC I–VII)
 - `track-record.html` — Realized returns, refi/hold executions, benchmark, completed SF + MF galleries
-- `contact.html` — Contact info, principals, inquiry form (opens pre-filled email to info@assemble.capital)
+- `contact.html` — Contact info, principals, inquiry form (posts to `/api/lead`, which emails the team)
 - `strategies/*.html` — 4 strategy detail pages (luxury redevelopment, boutique
   multifamily, fee-simple infill subdivisions, TIC housing). Each has underwriting
   targets, an extended investment-reasoning section, four dependency pillars, current
@@ -45,9 +45,11 @@ Static multi-page site for assemble.capital, rebuilt July 2026.
 
 ## Deploy
 Any static host (Netlify, Vercel, Cloudflare Pages, S3) — no build step. Point the
-assemble.capital DNS at the host. The contact form is mailto-based; wire it to a form
-service (Formspree, Basin, or the CRM) before launch if you want submissions captured
-server-side.
+assemble.capital DNS at the host. The inquiry and submit-a-deal forms post to
+`/api/lead`, a Vercel function that emails `LEAD_NOTIFY_TO` through Resend. Set
+`RESEND_API_KEY`, `LEAD_NOTIFY_TO`, and `LEAD_NOTIFY_FROM` on the Vercel project.
+Optional Cloudflare Turnstile uses `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and
+`TURNSTILE_SECRET_KEY`; leave both unset and the forms still submit.
 
 ## Site scripts
 

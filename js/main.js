@@ -161,7 +161,7 @@ document.querySelectorAll('[data-carousel]').forEach((carousel) => {
 
 // Investor intake: scheduling link + Cash Flow Portal form.
 // Fill these in once the scheduler and the CFP lead-capture form exist; until then
-// "Schedule an intro call" links fall back to the contact form and the email form stays.
+// "Schedule an intro call" links fall back to the inquiry form, which posts to /api/lead.
 const INTAKE = {
   SCHEDULER_URL: '',   // e.g. a Calendly or Cash Flow Portal booking link
   CFP_FORM_URL: '',    // Cash Flow Portal lead-capture form (embedded in an iframe)
@@ -192,15 +192,15 @@ const INTAKE = {
     });
   }
 
-  // Fallback: the inquiry form composes an email to the firm.
-  // The form uses novalidate so the page, not the browser, reports problems:
-  // an invalid submit marks the fields, says which ones in the status line and
-  // moves focus to the first; no mail draft opens until the form is valid.
-  // generate_lead counts once per page view, on the first valid submit.
+  // The inquiry form posts to /api/lead. It uses novalidate so the page, not the
+  // browser, reports problems: an invalid submit marks the fields, says which ones
+  // in the status line and moves focus to the first. generate_lead counts once per
+  // page view, only after the server accepts a lead that was actually emailed.
   const form = document.querySelector('form.inquiry:not(.deal-form)');
   if (!form || form.dataset.gaLeadBound) return;
   form.dataset.gaLeadBound = '1';
   let leadCounted = false;
+  let inFlight = false;
   const status = typeof form.querySelector === 'function' ? form.querySelector('.form-status') : null;
   const say = (msg, isError) => {
     if (!status) return;
@@ -237,33 +237,64 @@ const INTAKE = {
   };
   form.addEventListener('input', clearMark);
   form.addEventListener('change', clearMark);
-  form.addEventListener('submit', (e) => {
+  const failureMessage = (error) => {
+    if (error === 'verification') return 'Please complete the verification and try again.';
+    if (error === 'rate_limit') return 'Please wait a few minutes and try again, or email info@assemble.capital.';
+    return 'Something went wrong sending your message. Please email us at info@assemble.capital or call (310) 704-1794.';
+  };
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (inFlight) return;
     if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
       markInvalid();
       return;
     }
     const d = new FormData(form);
-    const v = (k) => d.get(k) || 'Not specified';
-    const subject = encodeURIComponent('Investor network — ' + d.get('first') + ' ' + d.get('last'));
-    const body = encodeURIComponent(
-      'Name: ' + d.get('first') + ' ' + d.get('last') +
-      '\nEmail: ' + d.get('email') +
-      '\nPhone: ' + d.get('phone') +
-      '\nAccredited investor: ' + v('accredited') +
-      '\nStrategies of interest: ' + (d.getAll('interest').join(', ') || 'Not specified') +
-      '\nTypical investment size: ' + v('range') +
-      '\nPrivate real estate experience: ' + v('experience') +
-      '\nHow they heard about us: ' + v('heard') +
-      (d.get('referred') ? '\nReferred by: ' + d.get('referred') : '') +
-      '\n\n' + (d.get('message') || '')
-    );
-    if (!leadCounted) {
-      leadCounted = true;
-      track('generate_lead', { form_name: 'investor_network' });
+    if (String(d.get('website') || '').trim()) {
+      say('Thank you. A principal will follow up personally.');
+      return;
     }
-    say('Your email app should open with the message ready to send. If it doesn’t, email us at info@assemble.capital.');
-    window.location.href = 'mailto:info@assemble.capital?subject=' + subject + '&body=' + body;
+    const lead = window.assembleLead;
+    if (!lead || typeof lead.post !== 'function') {
+      say(failureMessage('delivery'), true);
+      return;
+    }
+    const payload = {
+      context: 'investor-network',
+      page: location.pathname,
+      first: d.get('first') || '',
+      last: d.get('last') || '',
+      email: d.get('email') || '',
+      phone: d.get('phone') || '',
+      accredited: d.get('accredited') || '',
+      interest: (typeof d.getAll === 'function' ? d.getAll('interest') : []).join(', '),
+      range: d.get('range') || '',
+      experience: d.get('experience') || '',
+      heard: d.get('heard') || '',
+      referred: d.get('referred') || '',
+      message: d.get('message') || '',
+    };
+    inFlight = true;
+    const button = typeof form.querySelector === 'function' ? form.querySelector('button[type="submit"]') : null;
+    if (button) button.disabled = true;
+    say('Sending…');
+    try {
+      const result = await lead.post(payload);
+      if (!result || !result.accepted) {
+        say(failureMessage(result && result.error), true);
+        return;
+      }
+      say('Thank you. A principal will follow up personally.');
+      if (!leadCounted && result.delivered) {
+        leadCounted = true;
+        track('generate_lead', { form_name: 'investor_network' });
+      }
+    } catch (err) {
+      say(failureMessage('delivery'), true);
+    } finally {
+      inFlight = false;
+      if (button) button.disabled = false;
+    }
   });
 })();
 

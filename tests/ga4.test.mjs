@@ -8,6 +8,7 @@ import vm from 'node:vm';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const analyticsSrc = readFileSync(join(root, 'js/analytics.js'), 'utf8');
 const mainSrc = readFileSync(join(root, 'js/main.js'), 'utf8');
+const leadClientSrc = readFileSync(join(root, 'js/lead.js'), 'utf8');
 const dealSrc = readFileSync(join(root, 'js/submit-deal.js'), 'utf8');
 const MEASUREMENT_ID = 'G-676QQYXN22';
 const GTAG_SRC = 'https://www.googletagmanager.com/gtag/js?id=' + MEASUREMENT_ID;
@@ -255,7 +256,18 @@ function investorForm(valid) {
   return form;
 }
 
-function loadInvestor(form) {
+function configFetch(onPost) {
+  return function (url, init) {
+    const method = (init && init.method) || 'GET';
+    if (method !== 'POST') {
+      return Promise.resolve({ ok: true, json: async () => ({ turnstileSiteKey: '' }) });
+    }
+    return onPost(url, init);
+  };
+}
+
+function loadInvestor(form, extras = {}) {
+  const posts = [];
   const sandbox = createSandbox('assemble.capital', {
     querySelector(sel) {
       return sel === 'form.inquiry:not(.deal-form)' ? form : null;
@@ -267,25 +279,37 @@ function loadInvestor(form) {
       };
       this.getAll = (key) => target.multi[key] || [];
     },
+    fetch: extras.fetch || configFetch((url, init) => {
+      posts.push(JSON.parse(init.body));
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ ok: true }) });
+    }),
   });
+  sandbox.posts = posts;
+  vm.runInNewContext(leadClientSrc, sandbox, { filename: 'js/lead.js' });
   vm.runInNewContext(mainSrc, sandbox, { filename: 'js/main.js' });
   return sandbox;
 }
 
-test('investor generate_lead fires once, only after the form is valid', () => {
+test('investor generate_lead fires once, only after the form is valid and delivered', async () => {
   const form = investorForm(false);
   const sandbox = loadInvestor(form);
   assert.equal(events(sandbox).length, 0);
 
   const before = sandbox.location.href;
-  form.handlers.submit({ preventDefault() {} });
+  await form.handlers.submit({ preventDefault() {} });
   assert.equal(events(sandbox).length, 0);
-  assert.equal(sandbox.location.href, before, 'an invalid form does not open a mail draft');
+  assert.equal(sandbox.location.href, before, 'an invalid form does not navigate away');
+  assert.equal(sandbox.posts.length, 0);
 
   form.valid = true;
-  form.handlers.submit({ preventDefault() {} });
-  assert.match(sandbox.location.href, /^mailto:info@assemble\.capital/);
-  form.handlers.submit({ preventDefault() {} });
+  await form.handlers.submit({ preventDefault() {} });
+  await form.handlers.submit({ preventDefault() {} });
+  assert.equal(sandbox.location.href, before);
+  assert.equal(sandbox.posts.length, 2);
+  assert.equal(sandbox.posts[0].context, 'investor-network');
+  assert.equal(sandbox.posts[0].accredited, 'Yes');
+  assert.equal(sandbox.posts[0].range, form.values.range);
+  assert.equal(sandbox.posts[0].email, 'investor@example.com');
   assert.deepEqual(events(sandbox), [[
     'event',
     'generate_lead',
@@ -347,6 +371,7 @@ function loadDeal(form, extras = {}) {
   }
   const sandbox = createSandbox('assemble.capital', {
     Date: Clock,
+    pathname: '/submit-a-deal.html',
     querySelector(sel) {
       return sel === 'form.deal-form' ? form : null;
     },
@@ -357,70 +382,73 @@ function loadDeal(form, extras = {}) {
     crypto: extras.crypto || { randomUUID: () => 'deal-id' },
   });
   sandbox.advance = (ms) => { extra = ms; };
-  const source = extras.source || dealSrc;
-  vm.runInNewContext(source, sandbox, { filename: 'js/submit-deal.js' });
+  vm.runInNewContext(leadClientSrc, sandbox, { filename: 'js/lead.js' });
+  vm.runInNewContext(dealSrc, sandbox, { filename: 'js/submit-deal.js' });
   return sandbox;
 }
 
-test('deal generate_lead fires once on the mailto success path and not on failure', () => {
+test('deal generate_lead fires once on a delivered submit and not on validation or honeypot', async () => {
+  const posts = [];
   const form = dealForm();
-  const sandbox = loadDeal(form);
+  const sandbox = loadDeal(form, {
+    fetch: configFetch((url, init) => {
+      posts.push(JSON.parse(init.body));
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ ok: true }) });
+    }),
+  });
   const before = sandbox.location.href;
 
   form.values.name = '';
   sandbox.advance(5000);
-  form.handlers.submit({ preventDefault() {} });
+  await form.handlers.submit({ preventDefault() {} });
   assert.equal(events(sandbox).length, 0);
   assert.equal(sandbox.location.href, before);
   assert.match(form.status.textContent, /name, email, phone/);
 
   form.values.name = 'Pat Example';
   form.website.value = 'https://spam.test';
-  form.handlers.submit({ preventDefault() {} });
+  await form.handlers.submit({ preventDefault() {} });
   assert.equal(events(sandbox).length, 0);
   assert.equal(sandbox.location.href, before);
 
   form.website.value = '';
-  sandbox.advance(0);
-  form.handlers.submit({ preventDefault() {} });
-  assert.equal(events(sandbox).length, 0, 'instant submit is dropped');
-
   sandbox.advance(5000);
-  form.handlers.submit({ preventDefault() {} });
-  form.handlers.submit({ preventDefault() {} });
+  await form.handlers.submit({ preventDefault() {} });
+  await form.handlers.submit({ preventDefault() {} });
   assert.deepEqual(events(sandbox), [[
     'event',
     'generate_lead',
     { form_name: 'submit_a_deal' },
   ]]);
-  assert.match(sandbox.location.href, /^mailto:info@assemble\.capital/);
+  assert.equal(sandbox.location.href, before);
+  assert.equal(posts.length, 2);
+  assert.equal(posts[0].context, 'submit-a-deal');
+  assert.equal(posts[0].consent, 'yes');
+  assert.equal(posts[0].address, '1 Main St, Los Angeles');
   const encoded = JSON.stringify(pushed(sandbox.dataLayer));
   for (const secret of ['pat@example.com', '3105550100', '1 Main St', '2,980,000', 'Tenant lease', 'Owner', 'Example Co']) {
     assert.equal(encoded.includes(secret), false, secret);
   }
 });
 
-test('deal generate_lead fires once after a live insert and not when the insert fails', async () => {
-  const liveSrc = dealSrc
-    .replace("SUPABASE_URL: '',", "SUPABASE_URL: 'https://example.test',")
-    .replace("SUPABASE_KEY: '',", "SUPABASE_KEY: 'anon-test-key',");
-  let fetchCalls = 0;
+test('deal generate_lead fires once after a delivered post and not when delivery fails', async () => {
+  let posts = 0;
   let release;
   const pending = new Promise((resolve) => { release = resolve; });
   const form = dealForm();
   const sandbox = loadDeal(form, {
-    source: liveSrc,
-    fetch() {
-      fetchCalls += 1;
+    fetch: configFetch(() => {
+      posts += 1;
       return pending;
-    },
+    }),
   });
   sandbox.advance(5000);
   const first = form.handlers.submit({ preventDefault() {} });
   const second = form.handlers.submit({ preventDefault() {} });
-  assert.equal(fetchCalls, 1);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(posts, 1);
   assert.equal(form.button.disabled, true);
-  release({ ok: true });
+  release({ ok: true, status: 200, json: async () => ({ ok: true }) });
   await first;
   await second;
   assert.equal(form.resetCalled, true);
@@ -433,8 +461,7 @@ test('deal generate_lead fires once after a live insert and not when the insert 
 
   const failed = dealForm();
   const failure = loadDeal(failed, {
-    source: liveSrc,
-    fetch() { return Promise.resolve({ ok: false }); },
+    fetch: configFetch(() => Promise.resolve({ ok: false, status: 503 })),
   });
   failure.advance(5000);
   await failed.handlers.submit({ preventDefault() {} });
@@ -442,4 +469,5 @@ test('deal generate_lead fires once after a live insert and not when the insert 
   assert.equal(failed.resetCalled, false);
   assert.equal(failed.button.disabled, false);
   assert.match(failed.status.textContent, /Something went wrong/);
+  assert.doesNotMatch(failed.status.textContent, /Thank you/);
 });
