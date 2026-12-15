@@ -374,7 +374,7 @@ def build(s):
 <meta name="twitter:description" content="{s['sub']}">
 <meta name="twitter:image" content="https://assemble.capital/assets/img/{s['hero']}">
 {FONTS}
-<link rel="stylesheet" href="../css/style.css?v=47">
+<link rel="stylesheet" href="../css/style.css?v=48">
 {FAVICON}
 </head>
 <body>
@@ -385,7 +385,7 @@ def build(s):
 <main id="main">
 
 <section class="hero short" style="padding:0">
-  <div class="bg" style="background-image:url('../assets/img/{s["hero"]}')"></div>
+  <div class="bg" style="--hero-m:url('/assets/img/{os.path.splitext(s["hero"])[0]}-m.webp');background-image:url('../assets/img/{s["hero"]}')"></div>
   <div class="wrap">
     <p class="eyebrow">{s["eyebrow"]}</p>
     <h1 class="display">{s["name"]}</h1>
@@ -472,7 +472,7 @@ def build(s):
 
 {footer()}
 
-<script src="../js/main.js?v=8"></script>
+<script src="../js/main.js?v=9"></script>
 </body>
 </html>
 '''

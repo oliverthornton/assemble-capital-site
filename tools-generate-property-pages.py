@@ -846,7 +846,7 @@ def build(p, prev, nxt):
 <meta name="twitter:description" content="{name} at {p['addr']}, {p['sub']} — investment background, gallery, returns, and investment cycle.">
 <meta name="twitter:image" content="https://assemble.capital/assets/img/{p['hero']}">
 {FONTS}
-<link rel="stylesheet" href="../css/style.css?v=47">
+<link rel="stylesheet" href="../css/style.css?v=48">
 {FAVICON}
 </head>
 <body>
@@ -857,7 +857,7 @@ def build(p, prev, nxt):
 <main id="main">
 
 <section class="hero short" style="padding:0">
-  <div class="bg" style="background-image:url('../assets/img/{p["hero"]}')"></div>
+  <div class="bg" style="--hero-m:url('/assets/img/{os.path.splitext(p["hero"])[0]}-m.webp');background-image:url('../assets/img/{p["hero"]}')"></div>
   <div class="wrap">
     <p class="eyebrow">{CATS[p["cat"]]} &middot; {p["sub"]}</p>
     <h1 class="display">&ldquo;{name}&rdquo;</h1>
@@ -931,7 +931,7 @@ def build(p, prev, nxt):
 
 {footer()}
 
-<script src="../js/main.js?v=8"></script>
+<script src="../js/main.js?v=9"></script>
 </body>
 </html>
 '''

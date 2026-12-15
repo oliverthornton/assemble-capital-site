@@ -90,6 +90,23 @@ def article_info(site, slug):
                 hero=re.search(r"background-image:url\('\.\./assets/img/([^']+)'\)", s).group(1))
 
 
+def ensure_mobile_hero(site, hero):
+    """Make assets/img/<hero>-m.webp (828px wide) if it is missing. False if Pillow isn't installed."""
+    src = os.path.join(site, "assets", "img", hero)
+    dst = os.path.splitext(src)[0] + "-m.webp"
+    if os.path.exists(dst): return True
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        print("note: Pillow not installed, so the new post uses its full-size hero on phones too")
+        return False
+    im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+    if im.width > 828:
+        im = im.resize((828, round(im.height * 828 / im.width)), Image.LANCZOS)
+    im.save(dst, "WEBP", quality=70, method=6)
+    return True
+
+
 def build_page(site, p):
     s = open(os.path.join(site, "blog", TEMPLATE + ".html")).read()
     old = article_info(site, TEMPLATE)
@@ -132,6 +149,15 @@ def build_page(site, p):
     s = sub1(r'<h1 class="display">.*?</h1>', f'<h1 class="display">{p["title"]}</h1>', s, re.S)
     s = sub1(r'rel="author">Oliver Thornton</a> &middot; [A-Za-z]+ \d+, \d{4}', 'rel="author">Oliver Thornton</a> &middot; ' + p["_date"], s)
     s = sub1(r"background-image:url\('\.\./assets/img/[^']+'\)", f"background-image:url('../assets/img/{p['hero']}')", s)
+    # phone-sized hero copy (828px WebP), used by css .hero .bg[style*="--hero-m"]
+    old_m = "../assets/img/" + os.path.splitext(old["hero"])[0] + "-m.webp"
+    new_m = "../assets/img/" + os.path.splitext(p["hero"])[0] + "-m.webp"
+    if ensure_mobile_hero(site, p["hero"]):
+        s = s.replace(old_m, new_m)                    # preload (page-relative)
+        s = s.replace(old_m[2:], new_m[2:])            # --hero-m (root path: url() in a variable resolves against css/)
+    else:
+        s = s.replace(f"--hero-m:url('{old_m[2:]}');", "")
+        s = re.sub(r'<link rel="preload" as="image" href="' + re.escape(old_m) + r'"[^>]*>\n', "", s)
 
     # body: everything between the "general information" notice and the full disclaimer
     a = s.index("</p>\n", s.index('<p class="post-notice">')) + 5

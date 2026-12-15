@@ -26,7 +26,7 @@
 <link rel="preload" href="fonts/cormorant-garamond-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cormorant-garamond-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=47">
+<link rel="stylesheet" href="css/style.css?v=48">
 <link rel="icon" href="assets/img/logo/favicon-v2.png">
 <script src="/js/analytics.js"></script>
 <script type="application/ld+json" data-seo="auto">
@@ -56,7 +56,7 @@
 <header class="site-head always-solid">
   <div class="bar">
     <a class="lockup" href="/" aria-label="Assemble Capital home">
-      <img class="emblem" src="assets/img/logo/emblem-white-v2.png" alt="" aria-hidden="true">
+      <img class="emblem" src="assets/img/logo/emblem-white-v2-144.png" width="44" height="44" alt="" aria-hidden="true">
       <span class="word">Assemble<br>Capital</span>
     </a>
     <button class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
@@ -219,7 +219,7 @@
         </div>
         <div>
           <label id="acc-label">Are you an accredited investor?</label>
-          <div class="radio-row" role="radiogroup" aria-labelledby="acc-label">
+          <div class="radio-row" role="radiogroup" aria-labelledby="acc-label" data-error-label="Accredited investor">
             <label><input type="radio" name="accredited" value="Yes" required> Yes</label>
             <label><input type="radio" name="accredited" value="No"> No</label>
             <label><input type="radio" name="accredited" value="Not sure"> Not sure</label>
@@ -260,7 +260,8 @@
         </div>
         <div>
           <button class="btn" type="submit" style="border-color:var(--line-strong)">Join the investor network</button>
-          <p class="footnote" style="margin-top:1rem">Submitting opens a pre-filled email to info@assemble.capital from your mail app. Joining the network is not an offer, commitment, or investment. It adds you to our contact list so a principal can follow up personally.</p>
+          <p class="form-status" role="status" aria-live="polite"></p>
+          <p class="footnote" style="margin-top:1rem">Submitting opens a pre-filled email to <a href="mailto:info@assemble.capital">info@assemble.capital</a> from your mail app. Joining the network is not an offer, commitment, or investment. It adds you to our contact list so a principal can follow up personally.</p>
         </div>
       </form>
       </div>
@@ -271,12 +272,12 @@
 </main>
 
 <footer class="site-foot">
-  <img class="watermark" src="assets/img/logo/emblem-white-v2.png" alt="" aria-hidden="true">
+  <img class="watermark" src="assets/img/logo/emblem-white-v2.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
         <a class="lockup" href="/" style="color:var(--paper);margin-bottom:1.2rem">
-          <img class="emblem" src="assets/img/logo/emblem-white-v2.png" alt="" aria-hidden="true">
+          <img class="emblem" src="assets/img/logo/emblem-white-v2-144.png" width="44" height="44" alt="" aria-hidden="true">
           <span class="word">Assemble<br>Capital</span>
         </a>
         <p style="font-size:.85rem;color:rgba(248,248,248,.7);max-width:22rem;margin-top:1.2rem">A Los Angeles real estate syndication and development firm.<br>9000 Sunset Blvd #3, Los Angeles, CA 90069</p>
@@ -357,6 +358,6 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=8"></script>
+<script src="js/main.js?v=9"></script>
 </body>
 </html>

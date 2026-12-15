@@ -254,7 +254,9 @@ def head(top, p):
     t = re.sub(r'<meta property="og:image:(width|height)" content="\d+">\n', "", t)
     t = re.sub(r'(<link rel="canonical" href=")[^"]*"', rf'\g<1>{url}"', t)
     t = re.sub(r'(<meta property="og:url" content=")[^"]*"', rf'\g<1>{url}"', t)
-    t = re.sub(r'(<link rel="preload" as="image" href=")[^"]*"', rf'\g<1>../assets/img/{p["hero"]}"', t)
+    hero_m = os.path.splitext(p["hero"])[0] + "-m.webp"
+    t = re.sub(r'(<link rel="preload" as="image" href=")[^"]*(" media="\(min-width)', rf'\g<1>../assets/img/{p["hero"]}\g<2>', t)
+    t = re.sub(r'(<link rel="preload" as="image" href=")[^"]*(" media="\(max-width)', rf'\g<1>../assets/img/{hero_m}\g<2>', t)
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": f"{p['name']} | {p['addr']}, Culver City",
           "description": desc, "url": url,
           "primaryImageOfPage": {"@type": "ImageObject", "url": img, "caption": p["hero_alt"]},
@@ -296,7 +298,7 @@ def main_html(p, prev, nxt):
     return f'''<main id="main">
 
 <section class="hero short" style="padding:0">
-  <div class="bg" style="background-image:url('../assets/img/{p['hero']}');background-position:{p.get('hero_pos','center')}" role="img" aria-label="{H.escape(p['hero_alt'], quote=True)}"></div>
+  <div class="bg" style="--hero-m:url('/assets/img/{os.path.splitext(p['hero'])[0]}-m.webp');background-image:url('../assets/img/{p['hero']}');background-position:{p.get('hero_pos','center')}" role="img" aria-label="{H.escape(p['hero_alt'], quote=True)}"></div>
   <div class="wrap">
     <p class="eyebrow">SB&nbsp;684 Small-Lot Homes &middot; Culver City</p>
     <h1 class="display">&ldquo;{p['name']}&rdquo;</h1>

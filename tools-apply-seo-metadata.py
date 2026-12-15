@@ -273,8 +273,18 @@ def hero_preload(relpath, head):
     if not m:
         return head
     href = m.group(1)
-    tag = (f'<link rel="preload" as="image" href="{href}" '
-           f'fetchpriority="high" data-seo="auto">')
+    # Phones get the 828px WebP copy (see css .hero .bg[style*="--hero-m"]);
+    # the full image is preloaded only where it is actually shown.
+    mobile = os.path.splitext(href)[0] + "-m.webp"
+    mobile_disk = os.path.normpath(os.path.join(SITE, os.path.dirname(relpath), mobile))
+    if os.path.isfile(mobile_disk):
+        tag = (f'<link rel="preload" as="image" href="{href}" '
+               f'media="(min-width: 829px)" fetchpriority="high" data-seo="auto">\n'
+               f'<link rel="preload" as="image" href="{mobile}" '
+               f'media="(max-width: 828px)" fetchpriority="high" data-seo="auto">')
+    else:
+        tag = (f'<link rel="preload" as="image" href="{href}" '
+               f'fetchpriority="high" data-seo="auto">')
     css = re.search(r'(<link rel="stylesheet"[^>]*>)', head, re.I)
     if css:
         return head[:css.start()] + tag + "\n" + head[css.start():]

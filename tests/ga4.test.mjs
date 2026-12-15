@@ -63,6 +63,7 @@ function createSandbox(hostname, extras = {}) {
       listeners.push({ type, fn });
     },
     body: {},
+    readyState: extras.readyState || 'complete',
     documentElement: { classList: { add() {} } },
   };
   const sandbox = {
@@ -81,6 +82,10 @@ function createSandbox(hostname, extras = {}) {
     encodeURIComponent,
     setTimeout,
     clearTimeout,
+    requestIdleCallback: extras.requestIdleCallback || ((fn) => fn()),
+    addEventListener(type, fn) {
+      listeners.push({ type, fn, target: 'window' });
+    },
     FormData: extras.FormData,
     fetch: extras.fetch,
     crypto: extras.crypto,
@@ -174,6 +179,27 @@ test('production hosts load gtag.js exactly once', () => {
   }
 });
 
+test('gtag.js waits for window load and idle time', () => {
+  const idle = [];
+  const sandbox = createSandbox('assemble.capital', {
+    readyState: 'loading',
+    requestIdleCallback: (fn) => idle.push(fn),
+  });
+  assert.equal(sandbox.scripts.length, 0, 'not requested while the page loads');
+  assert.deepEqual(
+    pushed(sandbox.dataLayer).filter((row) => row[0] === 'config'),
+    [['config', MEASUREMENT_ID]],
+    'config is queued before the library arrives'
+  );
+  const load = sandbox.listeners.find((entry) => entry.type === 'load' && entry.target === 'window');
+  assert.ok(load, 'a window load listener is registered');
+  load.fn();
+  assert.equal(sandbox.scripts.length, 0, 'not requested until idle');
+  idle.forEach((fn) => fn());
+  assert.equal(sandbox.scripts.length, 1);
+  assert.equal(sandbox.scripts[0].src, GTAG_SRC);
+});
+
 test('click events fire once per activation and carry no phone or email', () => {
   const sandbox = createSandbox('assemble.capital');
   click(sandbox, 'tel:+13107041794', true);
@@ -251,12 +277,14 @@ test('investor generate_lead fires once, only after the form is valid', () => {
   const sandbox = loadInvestor(form);
   assert.equal(events(sandbox).length, 0);
 
+  const before = sandbox.location.href;
   form.handlers.submit({ preventDefault() {} });
   assert.equal(events(sandbox).length, 0);
-  assert.match(sandbox.location.href, /^mailto:info@assemble\.capital/);
+  assert.equal(sandbox.location.href, before, 'an invalid form does not open a mail draft');
 
   form.valid = true;
   form.handlers.submit({ preventDefault() {} });
+  assert.match(sandbox.location.href, /^mailto:info@assemble\.capital/);
   form.handlers.submit({ preventDefault() {} });
   assert.deepEqual(events(sandbox), [[
     'event',
