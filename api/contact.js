@@ -5,14 +5,14 @@
 //   RESEND_API_KEY  required. Until it is set this returns 503 and the page falls
 //                   back to opening a pre-filled email, exactly as before.
 //   CONTACT_TO      optional, default info@assemble.capital (comma-separate for several)
-//   CONTACT_FROM    optional, default "Assemble Capital Website <forms@assemble.capital>".
-//                   Its domain must be verified in Resend.
+//   CONTACT_FROM    optional, default "Assemble Capital Website <forms@send.assemble.capital>".
+//                   Its domain must be verified in Resend (send.assemble.capital is).
 //
 // Never trusts the browser: every field is allow-listed, trimmed, length-capped and
 // HTML-escaped; the visitor's address is only used as reply_to after validation.
 
 const DEFAULT_TO = 'info@assemble.capital';
-const DEFAULT_FROM = 'Assemble Capital Website <forms@assemble.capital>';
+const DEFAULT_FROM = 'Assemble Capital Website <forms@send.assemble.capital>';
 
 const EMAIL_RE = /^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]{2,}$/;
 const SHORT = 200;

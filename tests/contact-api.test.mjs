@@ -84,7 +84,7 @@ test('investor inquiry is emailed with the right envelope', async () => {
   const m = sent[0].body;
   assert.equal(sent[0].auth, 'Bearer re_test_key');
   assert.deepEqual(m.to, ['info@assemble.capital']);
-  assert.equal(m.from, 'Assemble Capital Website <forms@assemble.capital>');
+  assert.equal(m.from, 'Assemble Capital Website <forms@send.assemble.capital>');
   assert.equal(m.reply_to, 'ada@example.com');
   assert.equal(m.subject, 'Investor network: Ada Lovelace');
   assert.match(m.text, /Accredited investor: Yes/);
