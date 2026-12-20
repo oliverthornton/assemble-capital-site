@@ -15,6 +15,7 @@ import {
   isValidEmail,
   resetLeadGuardsForTests,
   shapeLead,
+  shapeAttribution,
   takeRateLimit,
 } from "../lib/lead-guard.mjs";
 import { acquireSubmitLock, releaseSubmitLock } from "../lib/submit-lock.mjs";
@@ -99,6 +100,46 @@ test("invalid email is a 400 and never calls Resend", async () => {
   assert.equal(calls.length, 0);
   assert.equal(isValidEmail("not-an-email"), false);
   assert.equal(isValidEmail("ada@example.com"), true);
+});
+
+test("attribution fields are optional and appear in the notification email", async () => {
+  configureEmail();
+  const calls = resendOk();
+  const shaped = shapeLead(
+    investor({
+      attribution: {
+        first_touch: {
+          utm_source: "google",
+          utm_medium: "cpc",
+          gclid: "Cj0TEST",
+          landing_page: "/?utm_source=google",
+          referrer: "https://www.google.com/",
+          email: "should-not-copy@example.com",
+        },
+        session: {
+          utm_source: "facebook",
+          fbclid: "IwARTEST",
+          landing_page: "/contact.html?fbclid=IwARTEST",
+        },
+      },
+    }),
+    "2026-12-20T00:00:00.000Z",
+  );
+  assert.equal(shaped.attribution.first_touch.utm_source, "google");
+  assert.equal(shaped.attribution.first_touch.email, undefined);
+  assert.equal(shaped.attribution.session.fbclid, "IwARTEST");
+  assert.equal(shapeAttribution({ email: "ada@example.com" }), undefined);
+
+  const res = await handleLead(leadRequest(investor({
+    email: "ada-attr@example.com",
+    attribution: shaped.attribution,
+  }), "203.0.113.41"));
+  assert.equal(res.status, 200);
+  assert.match(calls[0].body.html, /First-touch attribution/);
+  assert.match(calls[0].body.html, /utm_source=google/);
+  assert.match(calls[0].body.html, /Session attribution/);
+  assert.match(calls[0].body.html, /fbclid=IwARTEST/);
+  assert.equal(calls[0].body.html.includes("should-not-copy@example.com"), false);
 });
 
 test("a valid investor submit emails each recipient with Reply-To", async () => {

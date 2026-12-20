@@ -274,6 +274,9 @@ const INTAKE = {
       referred: d.get('referred') || '',
       message: d.get('message') || '',
     };
+    if (typeof window.assembleAttribution === 'function') {
+      payload.attribution = window.assembleAttribution();
+    }
     inFlight = true;
     const button = typeof form.querySelector === 'function' ? form.querySelector('button[type="submit"]') : null;
     if (button) button.disabled = true;

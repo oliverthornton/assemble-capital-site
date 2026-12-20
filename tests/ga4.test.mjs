@@ -41,7 +41,8 @@ function createSandbox(hostname, extras = {}) {
   const location = {
     hostname,
     pathname: extras.pathname || '/contact.html',
-    href: 'https://' + (hostname || 'local') + (extras.pathname || '/contact.html'),
+    search: extras.search || '',
+    href: 'https://' + (hostname || 'local') + (extras.pathname || '/contact.html') + (extras.search || ''),
   };
   const document = {
     head: {
@@ -66,6 +67,7 @@ function createSandbox(hostname, extras = {}) {
     body: {},
     readyState: extras.readyState || 'complete',
     documentElement: { classList: { add() {} } },
+    referrer: extras.referrer || '',
   };
   const sandbox = {
     window: null,
@@ -81,6 +83,7 @@ function createSandbox(hostname, extras = {}) {
     Error,
     Promise,
     encodeURIComponent,
+    decodeURIComponent,
     setTimeout,
     clearTimeout,
     requestIdleCallback: extras.requestIdleCallback || ((fn) => fn()),
@@ -90,6 +93,9 @@ function createSandbox(hostname, extras = {}) {
     FormData: extras.FormData,
     fetch: extras.fetch,
     crypto: extras.crypto,
+    navigator: extras.navigator || {},
+    localStorage: extras.localStorage,
+    sessionStorage: extras.sessionStorage,
     scripts,
     listeners,
   };

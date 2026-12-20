@@ -1,0 +1,31 @@
+# Assemble Capital
+
+> Assemble Capital is a Los Angeles residential real estate investment and syndication platform. The firm focuses on Los Angeles infill housing: SB 684 / SB 1123 fee-simple subdivisions, luxury residential redevelopment, boutique multifamily, and tenancy-in-common housing.
+
+This website is informational. Nothing on it is an offer to sell, or a solicitation of an offer to buy, any security. Any offering is made only through the definitive offering documents of the applicable issuer, to eligible investors, in compliance with applicable securities laws. The site does not publish investment returns or offering terms.
+
+Assemble Capital LLC is based at 9000 Sunset Blvd #3, Los Angeles, CA 90069. Public contact: info@assemble.capital, (310) 704-1794.
+
+## Key pages
+
+- [Home](https://assemble.capital/): Firm overview and public strategies
+- [About](https://assemble.capital/about.html): Firm narrative, principals, and structure
+- [Strategies](https://assemble.capital/strategies.html): SB 684 / SB 1123 homes, AB 1751 townhomes, luxury residential, multifamily, and TIC housing
+- [SB 684 / SB 1123 homes](https://assemble.capital/strategies/infill-subdivisions.html): Fee-simple small-lot strategy
+- [Luxury residential](https://assemble.capital/strategies/luxury-redevelopment.html): Remodel and redevelopment strategy
+- [Portfolio](https://assemble.capital/portfolio.html): Current public project pages
+- [Track record](https://assemble.capital/track-record.html): Completed projects associated with the principals
+- [Investors](https://assemble.capital/investors.html): How the firm works with investors, plus FAQ
+- [Submit a deal](https://assemble.capital/submit-a-deal.html): Property submissions from owners, agents, and wholesalers
+- [Learning Center](https://assemble.capital/blog/index.html): Educational articles on SB 684, syndication, and development
+- [Glossary](https://assemble.capital/glossary.html): Investment and development terms
+- [Lenders](https://assemble.capital/lenders.html): Construction and bridge lending partners
+- [Press](https://assemble.capital/press.html): Media kit and journalist notes
+- [Contact](https://assemble.capital/contact.html): Contact details and investor-network inquiry
+- [Disclosures](https://assemble.capital/disclosures.html): Risks and disclosures
+- [Privacy](https://assemble.capital/privacy.html): Privacy policy
+- [Terms](https://assemble.capital/terms.html): Terms of service
+
+## Optional
+
+- [Sitemap](https://assemble.capital/sitemap.xml)

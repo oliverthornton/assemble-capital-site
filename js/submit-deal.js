@@ -100,11 +100,15 @@
     say(files.length ? 'Sending your property and ' + files.length + ' file(s)…' : 'Sending…');
     try {
       var packed = await packFiles(files);
-      var result = await lead.post(Object.assign({
+      var payload = Object.assign({
         context: 'submit-a-deal',
         page: location.pathname,
         files: packed.files,
-      }, row));
+      }, row);
+      if (typeof window.assembleAttribution === 'function') {
+        payload.attribution = window.assembleAttribution();
+      }
+      var result = await lead.post(payload);
       if (!result || !result.accepted) {
         say(failureMessage(result && result.error), true);
         return;
