@@ -124,11 +124,11 @@ function createSandbox(extras = {}) {
   return { sandbox, document, listeners, body, windowListeners };
 }
 
-test('contact form keeps the accredited footnote and adds draft privacy and SMS text', () => {
+test('contact form keeps the accredited footnote and does not add draft counsel text', () => {
   assert.match(contactHtml, /Not sure or not accredited\? Still reach out/);
-  assert.match(contactHtml, /DRAFT — pending counsel review/);
-  assert.match(contactHtml, /We use the name, email, phone number, and other details you submit to respond to your inquiry and to keep you on our contact list/);
-  assert.match(contactHtml, /By submitting this form, you agree that Assemble Capital may call or text you at the phone number you provide about your inquiry/);
+  assert.doesNotMatch(contactHtml, /DRAFT — pending counsel review/);
+  assert.doesNotMatch(contactHtml, /form-privacy-notice/);
+  assert.doesNotMatch(contactHtml, /form-sms-consent/);
   assert.match(contactHtml, /href="\/api\/lead"|js\/lead\.js/);
 });
 

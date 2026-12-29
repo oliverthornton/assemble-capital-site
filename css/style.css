@@ -28,7 +28,6 @@
 }
 
 :root {
-  --header-offset: 7.25rem;
   --ink: #140f0f;
   --ink-soft: #251d1a;
   --paper: #f8f8f8;
@@ -272,8 +271,7 @@ section.tight { padding: clamp(2.5rem, 5vw, 4rem) 0; }
 .site-nav .nav-dd-menu a.active b { color: var(--bronze-text); }
 .site-nav .nav-dd-menu .nav-sub { font-family: var(--type); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: rgba(248,248,248,.45); padding: .7rem 1.4rem .2rem; border-top: 1px solid rgba(248,248,248,.1); margin-top: .4rem; }
 .lockup { position: relative; z-index: 110; }
-html { scroll-padding-top: var(--header-offset); }
-section[id], article[id], #inquiry, #submit { scroll-margin-top: var(--header-offset); }
+section[id], article[id], #inquiry { scroll-margin-top: 5.5rem; }
 
 .menu-btn {
   display: none;
