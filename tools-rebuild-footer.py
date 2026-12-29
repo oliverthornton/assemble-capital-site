@@ -90,15 +90,9 @@ MONO = ('<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">\n'
  '            <text x="37.5" y="46" font-family="Cormorant Garamond, Georgia, serif" font-size="25" text-anchor="middle" fill="currentColor">A</text>\n'
  '          </svg>')
 
-LEGAL = ("Not an offer or solicitation. Any offering is made only through definitive offering documents "
- "of the applicable issuer to verified accredited and/or sophisticated investors in compliance with "
- "applicable securities laws. Past performance is not indicative of future results. Historical returns "
- "shown on this site were generated on projects completed by the principals through predecessor and "
- "affiliated entities — most were not Assemble Capital offerings and did not involve Assemble Capital "
- "investors — and are sponsor-level, unaudited, and derived from internal records. Projections are "
- "unrealized and subject to change. Investments in private real estate offerings are speculative, "
- "illiquid, and involve a high degree of risk, including possible loss of the entire investment. "
- "Assemble Capital does not provide investment, legal, or tax advice.")
+LEGAL = ("Assemble Capital offerings are made under Rule 506(c) of Regulation D and are available only to verified accredited investors. "
+ "This is not an offer to sell or a solicitation of an offer to buy any security. Any offer is made only through definitive offering documents. "
+ "Investing involves risk, including possible loss of principal. Past performance does not guarantee future results.")
 
 def build(base):
     """base is '' for root pages, '../' for pages one directory deep."""
@@ -164,7 +158,7 @@ def build(base):
     <p class="legal-links"><a href="{b}terms.html">Terms of Service</a> &nbsp;&middot;&nbsp; <a href="{b}privacy.html">Privacy Policy</a> &nbsp;&middot;&nbsp; <a href="{b}disclosures.html">Risks &amp; Disclosures</a></p>
     <div class="colophon">
       <span>&copy; 2026 Assemble Capital &middot; Los Angeles, CA</span>
-      <span>Prepared for accredited &amp; sophisticated investors</span>
+      <span>Verified accredited investors only</span>
     </div>
   </div>
 </footer>'''

@@ -163,7 +163,6 @@ def main_html():
       <div class="cell"><div class="num">22<sup>*</sup></div><div class="lbl">Completed projects since 2005</div></div>
       <div class="cell"><div class="num">50+<sup>*</sup></div><div class="lbl">Homes delivered by the principals</div></div>
       <div class="cell"><div class="num">20+<sup>*</sup></div><div class="lbl">Years developing in Los Angeles</div></div>
-      <div class="cell"><div class="num">0<sup>*</sup></div><div class="lbl">Notices of default or foreclosures in ~20 years</div></div>
     </div>
     <p class="footnote reveal" style="margin-top:1.4rem">* Figures reflect projects completed by the principals since 2005, through Thornton Development Group and affiliated entities and one Assemble Capital project, based on internal records. See <a href="disclosures.html">Risks &amp; Disclosures</a>.</p>
   </div>
