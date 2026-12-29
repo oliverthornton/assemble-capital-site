@@ -137,6 +137,18 @@ def build_page(site, p):
             d.update(headline=plain(p["title"]), description=plain(p["description"]), image=f"{BASE}/assets/img/{p['hero']}",
                      datePublished=p["date"], dateModified=p["date"])
             d["mainEntityOfPage"]["@id"] = url
+            d["author"] = {
+                "@type": "Person",
+                "@id": f"{BASE}/about.html#oliver-thornton",
+                "name": "Oliver Thornton",
+                "url": f"{BASE}/about.html#oliver-thornton",
+                "jobTitle": "Partner — Syndications, Investor Relations, Financing & Strategy",
+                "worksFor": {
+                    "@type": "Organization",
+                    "name": "Assemble Capital",
+                    "url": f"{BASE}/",
+                },
+            }
         elif t == "FAQPage":
             if not p["faq"]: return ""
             d["mainEntity"] = [{"@type": "Question", "name": plain(q), "acceptedAnswer": {"@type": "Answer", "text": plain(a)}} for q, a in p["faq"]]
