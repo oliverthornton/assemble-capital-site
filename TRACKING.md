@@ -33,8 +33,11 @@ Do not invent a token. Leave verification unset until Meta provides it.
 ## Privacy and host gating
 
 - GA4 keeps its current production-host allowlist.
+- GA4, Meta Pixel, and Google Ads load only after the visitor accepts analytics cookies.
+- Consent is stored as `ac_consent` in `localStorage` (`accepted` or `rejected`).
 - Meta Pixel and Google Ads load only on `assemble.capital` and `www.assemble.capital`.
-- If `navigator.globalPrivacyControl === true`, ad pixels do not load and do not fire `PageView` or `Lead` / conversion events.
+- If `navigator.globalPrivacyControl === true`, analytics and ad pixels stay off.
+- The footer “Do Not Sell or Share My Personal Information” link sets a reject and reopens the banner.
 - Before turning pixels on, update `privacy.html` with counsel. The current policy says the site does not run advertising cookies.
 
 ## What fires after IDs are configured

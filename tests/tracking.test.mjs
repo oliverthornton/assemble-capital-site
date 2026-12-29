@@ -84,7 +84,7 @@ function createSandbox(hostname, extras = {}) {
     FormData: extras.FormData,
     fetch: extras.fetch,
     navigator: extras.navigator || {},
-    localStorage: extras.localStorage || memoryStorage(),
+    localStorage: extras.localStorage || memoryStorage({ ac_consent: extras.consent === undefined ? 'accepted' : extras.consent }),
     sessionStorage: extras.sessionStorage || memoryStorage(),
     scripts,
     listeners,
@@ -115,12 +115,13 @@ test('shipped pixel IDs stay empty and dormant', () => {
   assert.equal(sandbox.fbq, undefined);
 });
 
-test('GPC does not disable GA4 on production hosts', () => {
+test('GPC keeps GA4 off on production hosts even after a stored accept', () => {
   const sandbox = createSandbox('assemble.capital', {
     navigator: { globalPrivacyControl: true },
+    localStorage: memoryStorage({ ac_consent: 'accepted' }),
   });
-  assert.equal(sandbox.assembleGaEnabled, true);
-  assert.equal(sandbox.scripts.some((script) => String(script.src).includes('G-676QQYXN22')), true);
+  assert.equal(sandbox.assembleGaEnabled, false);
+  assert.equal(sandbox.scripts.some((script) => String(script.src).includes('G-676QQYXN22')), false);
 });
 
 test('configured Meta Pixel stays off outside production and when GPC is on', () => {
@@ -133,7 +134,7 @@ test('configured Meta Pixel stays off outside production and when GPC is on', ()
     analyticsSrc: src,
     navigator: { globalPrivacyControl: true },
   });
-  assert.equal(gpc.assembleGaEnabled, true);
+  assert.equal(gpc.assembleGaEnabled, false);
   assert.equal(gpc.fbq, undefined);
   assert.equal(gpc.scripts.some((script) => String(script.src).includes('fbevents.js')), false);
   gpc.assembleTrack('generate_lead', { form_name: 'investor_network' });
