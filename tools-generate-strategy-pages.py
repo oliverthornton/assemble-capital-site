@@ -23,15 +23,9 @@ FONTS = ('<link rel="preload" href="../fonts/cormorant-garamond-normal.woff2" as
  'display=swap" rel="stylesheet">')
 FAVICON = '<link rel="icon" href="../assets/img/logo/favicon-v2.png">'
 MONO = '<img class="emblem" src="../assets/img/logo/emblem-white-v2.png" alt="" aria-hidden="true">'
-LEGAL = ("Not an offer or solicitation. Any offering is made only through definitive offering documents "
- "of the applicable issuer to verified accredited and/or sophisticated investors in compliance with "
- "applicable securities laws. Past performance is not indicative of future results. Historical returns "
- "shown on this site were generated on projects completed by the principals through predecessor and "
- "affiliated entities — most were not Assemble Capital offerings and did not involve Assemble Capital "
- "investors — and are sponsor-level, unaudited, and derived from internal records. Projections are "
- "unrealized and subject to change. Investments in private real estate offerings are speculative, "
- "illiquid, and involve a high degree of risk, including possible loss of the entire investment. "
- "Assemble Capital does not provide investment, legal, or tax advice.")
+LEGAL = ("Assemble Capital offerings are made under Rule 506(c) of Regulation D and are available only to verified accredited investors. "
+ "This is not an offer to sell or a solicitation of an offer to buy any security. Any offer is made only through definitive offering documents. "
+ "Investing involves risk, including possible loss of principal. Past performance does not guarantee future results.")
 
 def header():
     return f'''<header class="site-head">
@@ -118,7 +112,7 @@ dict(slug="luxury-redevelopment", eyebrow="Strategy 02 &middot; SFR&ndash;Redev 
   name="Luxury Residential<br>Development",
   hero="hideaway.webp",
   sub="Studs-out rebuilds and heavy remodels of under-improved homes in prime Los Angeles submarkets.",
-  specs=[("$2M &ndash; $6M","Acquisition basis"),("$3M &ndash; $9M","Exit range"),
+  specs=[("$2M &ndash; $6M","Acquisition basis"),
          ("12 &ndash; 30 mo","Business plan"),("2+","Exit paths underwritten")],
   lede="The largest pricing gap in Los Angeles residential is between a dated house in a great location and a finished one.",
   why=["A dated home in a prime submarket prices to a narrow buyer pool &mdash; the small "

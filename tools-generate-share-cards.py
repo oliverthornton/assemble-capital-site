@@ -60,7 +60,7 @@ PAGES = {
                           "Developed by the principals through Thornton Development Group"),
     "investors.html": ("investors", "social/about-1200x630.jpg", "For Investors",
                        "How We Work With <em>Investors</em>",
-                       "Relationship first &nbsp;&middot;&nbsp; Passive ownership &nbsp;&middot;&nbsp; Loans guaranteed by the principals"),
+                       "Verified accredited investors &nbsp;&middot;&nbsp; Passive ownership &nbsp;&middot;&nbsp; Loans guaranteed by the principals"),
     "contact.html": ("contact", "social/contact-1200x630.jpg", "Investor Relations",
                      "Start a <em>Conversation</em>",
                      "Talk with the principals about upcoming projects"),

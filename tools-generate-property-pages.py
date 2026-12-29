@@ -613,15 +613,9 @@ def header(base=".."):
   </div>
 </header>'''
 
-LEGAL = ("Not an offer or solicitation. Any offering is made only through definitive offering documents "
- "of the applicable issuer to verified accredited and/or sophisticated investors in compliance with "
- "applicable securities laws. Past performance is not indicative of future results. Historical returns "
- "shown on this site were generated on projects completed by the principals through predecessor and "
- "affiliated entities — most were not Assemble Capital offerings and did not involve Assemble Capital "
- "investors — and are sponsor-level, unaudited, and derived from internal records. Projections are "
- "unrealized and subject to change. Investments in private real estate offerings are speculative, "
- "illiquid, and involve a high degree of risk, including possible loss of the entire investment. "
- "Assemble Capital does not provide investment, legal, or tax advice.")
+LEGAL = ("Assemble Capital offerings are made under Rule 506(c) of Regulation D and are available only to verified accredited investors. "
+ "This is not an offer to sell or a solicitation of an offer to buy any security. Any offer is made only through definitive offering documents. "
+ "Investing involves risk, including possible loss of principal. Past performance does not guarantee future results.")
 
 # footer comes from the single source of truth so it stays in sync sitewide
 import importlib.util as _ilu, os as _os
