@@ -35,6 +35,21 @@ function events(sandbox) {
   ));
 }
 
+function memoryStorage(seed = {}) {
+  const data = { ...seed };
+  return {
+    getItem(key) {
+      return Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null;
+    },
+    setItem(key, value) {
+      data[key] = String(value);
+    },
+    removeItem(key) {
+      delete data[key];
+    },
+  };
+}
+
 function createSandbox(hostname, extras = {}) {
   const scripts = [];
   const listeners = [];
@@ -94,8 +109,12 @@ function createSandbox(hostname, extras = {}) {
     fetch: extras.fetch,
     crypto: extras.crypto,
     navigator: extras.navigator || {},
-    localStorage: extras.localStorage,
+    localStorage: extras.localStorage || memoryStorage({ ac_consent: extras.consent === undefined ? 'accepted' : extras.consent }),
     sessionStorage: extras.sessionStorage,
+    CustomEvent: extras.CustomEvent || function CustomEvent(type, init) {
+      this.type = type;
+      this.detail = init && init.detail;
+    },
     scripts,
     listeners,
   };
@@ -135,7 +154,13 @@ test('public pages load the shared loader once and do not inline gtag', () => {
     assert.equal(loaders, 1, rel);
     assert.equal(source.includes('googletagmanager.com'), false, rel);
     assert.equal(source.includes(MEASUREMENT_ID), false, rel);
+    assert.equal(source.split('src="/js/consent.js"').length - 1, 1, rel);
+    assert.ok(source.indexOf('src="/js/consent.js"') < source.indexOf('src="/js/analytics.js"'), rel);
     assert.ok(source.indexOf('src="/js/analytics.js"') < source.indexOf('</head>'), rel);
+    if (source.includes('class="legal-links"')) {
+      assert.match(source, /data-cookie-optout/, rel);
+      assert.match(source, /Do Not Sell or Share My Personal Information/, rel);
+    }
   }
 });
 
@@ -146,6 +171,15 @@ test('the measurement ID is documented in the loader and nowhere else in HTML', 
   assert.doesNotMatch(mainSrc, /gtag\s*\(/);
   assert.doesNotMatch(dealSrc, /gtag\s*\(/);
   assert.doesNotMatch(dealSrc, /['"]deal_submission['"]/);
+});
+
+test('gtag.js is not requested on production hosts before analytics consent', () => {
+  for (const consent of ['', 'rejected']) {
+    const sandbox = createSandbox('assemble.capital', { consent });
+    assert.equal(sandbox.scripts.length, 0, consent || 'unset');
+    assert.equal(sandbox.gtag, undefined, consent || 'unset');
+    assert.equal(sandbox.assembleGaEnabled, false, consent || 'unset');
+  }
 });
 
 test('gtag.js is not requested off the production hosts', () => {
@@ -180,6 +214,11 @@ test('production hosts load gtag.js exactly once', () => {
     assert.equal(sandbox.scripts[0].async, true, host);
     const configs = pushed(sandbox.dataLayer).filter((row) => row[0] === 'config');
     assert.deepEqual(configs, [['config', MEASUREMENT_ID]], host);
+    const consentRows = pushed(sandbox.dataLayer).filter((row) => row[0] === 'consent');
+    assert.equal(consentRows[0][1], 'default', host);
+    assert.equal(consentRows[0][2].analytics_storage, 'denied', host);
+    assert.equal(consentRows[1][1], 'update', host);
+    assert.equal(consentRows[1][2].analytics_storage, 'granted', host);
     vm.runInNewContext(analyticsSrc, sandbox, { filename: 'js/analytics.js' });
     assert.equal(sandbox.scripts.length, 1, host + ' second init');
     assert.equal(pushed(sandbox.dataLayer).filter((row) => row[0] === 'config').length, 1, host);

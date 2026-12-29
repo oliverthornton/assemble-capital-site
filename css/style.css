@@ -28,6 +28,7 @@
 }
 
 :root {
+  --header-offset: 7.25rem;
   --ink: #140f0f;
   --ink-soft: #251d1a;
   --paper: #f8f8f8;
@@ -271,7 +272,8 @@ section.tight { padding: clamp(2.5rem, 5vw, 4rem) 0; }
 .site-nav .nav-dd-menu a.active b { color: var(--bronze-text); }
 .site-nav .nav-dd-menu .nav-sub { font-family: var(--type); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: rgba(248,248,248,.45); padding: .7rem 1.4rem .2rem; border-top: 1px solid rgba(248,248,248,.1); margin-top: .4rem; }
 .lockup { position: relative; z-index: 110; }
-section[id], article[id] { scroll-margin-top: 5.5rem; }
+html { scroll-padding-top: var(--header-offset); }
+section[id], article[id], #inquiry, #submit { scroll-margin-top: var(--header-offset); }
 
 .menu-btn {
   display: none;
@@ -1677,7 +1679,7 @@ html:not(.js-faq) .ins-panels [data-panel] + [data-panel] { margin-top: 2rem; }
    ============================================================ */
 
 /* On dark surfaces bronze text is a touch lighter so small labels clear 4.5:1 on ink */
-.on-dark, body.dark, .hero, .site-head, .site-nav, footer.site-foot, .carousel, .lightbox {
+.on-dark, body.dark, .hero, .site-head, .site-nav, footer.site-foot, .carousel, .lightbox, .cookie-banner {
   --bronze-text: #a08360;
 }
 .on-dark :focus-visible, .hero :focus-visible, .site-head :focus-visible, footer.site-foot :focus-visible {
@@ -1697,7 +1699,7 @@ footer .foot-principals .fp-c a { display: inline-block; padding-block: .35rem; 
 
 /* Print and PDF: everything visible, no chrome */
 @media print {
-  .site-head, .site-nav, .menu-btn, .skip-link, .lender-marquee, .c-nav, .lightbox, .foot-ctas { display: none !important; }
+  .site-head, .site-nav, .menu-btn, .skip-link, .lender-marquee, .c-nav, .lightbox, .foot-ctas, .cookie-banner { display: none !important; }
   html, body { background: #fff; color: #000; }
   .hero { min-height: 0; color: #000; padding-top: 1rem; }
   .hero .bg, .hero::after { display: none; }
@@ -1721,3 +1723,56 @@ footer .foot-principals .fp-c a { display: inline-block; padding-block: .35rem; 
 /* Contact form: fields the page flagged on submit */
 form.inquiry [aria-invalid="true"]:not([type="radio"]) { border-color: #9b2c2c; box-shadow: inset 0 0 0 1px #9b2c2c; }
 form.inquiry .radio-row:has([aria-invalid="true"]) { outline: 1px solid #9b2c2c; outline-offset: 4px; }
+
+/* Cookie consent banner */
+.cookie-banner {
+  position: fixed;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 1rem;
+  z-index: 200;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.15rem 1.25rem 1.2rem;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 12px 40px rgba(20, 15, 15, 0.28);
+  border: 1px solid rgba(248, 248, 248, 0.12);
+}
+.cookie-banner-title {
+  font-family: var(--type);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bronze-text);
+  margin: 0 0 0.45rem;
+}
+.cookie-banner-copy {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: rgba(248, 248, 248, 0.88);
+}
+.cookie-banner-copy a {
+  color: var(--paper);
+  border-bottom: 1px solid rgba(248, 248, 248, 0.4);
+  text-decoration: none;
+}
+.cookie-banner-copy a:hover { color: var(--bronze-text); border-color: var(--bronze); }
+.cookie-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+.cookie-banner .btn {
+  padding: 0.75rem 1.25rem;
+  min-height: 44px;
+}
+.cookie-banner .btn.solid { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.cookie-banner .cookie-banner-reject { color: var(--paper); border-color: rgba(248, 248, 248, 0.45); }
+.cookie-banner :focus-visible { outline-color: var(--paper); }
+@media (max-width: 560px) {
+  .cookie-banner { left: 0.75rem; right: 0.75rem; bottom: 0.75rem; }
+  .cookie-banner-actions .btn { flex: 1 1 8rem; }
+}

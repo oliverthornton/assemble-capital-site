@@ -13,9 +13,13 @@
 //
 // Ad pixels stay dormant until IDs are filled in below. Empty values are a
 // strict no-op: no third-party ad script is requested. When configured, Meta
-// Pixel and Google Ads load on production hosts only, and only when Global
-// Privacy Control is off. See TRACKING.md for the Meta Pixel ID, Meta domain
-// verification, and Google Ads ID / conversion label.
+// Pixel and Google Ads load on production hosts only, after analytics consent,
+// and only when Global Privacy Control is off. See TRACKING.md for the Meta
+// Pixel ID, Meta domain verification, and Google Ads ID / conversion label.
+//
+// Google Analytics does not load, and sets no cookies, until the visitor
+// accepts analytics in the cookie banner (js/consent.js). Consent Mode
+// defaults stay denied until that accept.
 (function () {
   'use strict';
 
@@ -59,8 +63,28 @@
     }
   }
 
+  var CONSENT_KEY = 'ac_consent';
+
+  function storedConsent() {
+    try {
+      if (typeof window.assembleConsentChoice === 'function') {
+        return window.assembleConsentChoice();
+      }
+    } catch (err) { /* consent.js not loaded */ }
+    try {
+      var value = window.localStorage && window.localStorage.getItem(CONSENT_KEY);
+      return value === 'accepted' || value === 'rejected' ? value : '';
+    } catch (err2) {
+      return '';
+    }
+  }
+
+  function analyticsConsented() {
+    return !gpcEnabled() && storedConsent() === 'accepted';
+  }
+
   function adsAllowed() {
-    return productionHost() && !gpcEnabled();
+    return productionHost() && analyticsConsented();
   }
 
   function configuredId(value, pattern) {
@@ -72,7 +96,7 @@
   var googleAdsId = configuredId(GOOGLE_ADS_ID, /^AW-\d{6,16}$/);
   var googleAdsLeadLabel = configuredId(GOOGLE_ADS_LEAD_LABEL, /^[A-Za-z0-9_-]{1,64}$/);
 
-  var enabled = productionHost();
+  var enabled = productionHost() && analyticsConsented();
 
   // Never forward free-text or contact fields. form_name is the only
   // parameter the conversion events are supposed to carry.
@@ -249,7 +273,7 @@
   function track(name, params) {
     var safe = safeParams(params);
     if (name === 'generate_lead') fireLeadPixels(safe.form_name);
-    if (!enabled || typeof window.gtag !== 'function') return;
+    if (!productionHost() || !analyticsConsented() || typeof window.gtag !== 'function') return;
     window.gtag('event', name, safe);
   }
 
@@ -279,9 +303,41 @@
     }
   }
 
-  if (enabled) {
+  var gaStarted = false;
+  var adsStarted = false;
+
+  function clearAnalyticsCookies() {
+    try {
+      var cookies = String(document.cookie || '').split(';');
+      var host = String((window.location && window.location.hostname) || '');
+      var domains = ['', host, '.' + host.replace(/^www\./, '')];
+      for (var i = 0; i < cookies.length; i++) {
+        var name = cookies[i].split('=')[0].replace(/^\s+|\s+$/g, '');
+        if (name.indexOf('_ga') !== 0 && name.indexOf('_gid') !== 0) continue;
+        for (var d = 0; d < domains.length; d++) {
+          var domain = domains[d] ? '; domain=' + domains[d] : '';
+          document.cookie = name + '=; Max-Age=0; path=/' + domain;
+        }
+      }
+    } catch (err) { /* cookie access can throw in restricted contexts */ }
+  }
+
+  function startGoogleAnalytics() {
+    if (gaStarted || !productionHost() || !analyticsConsented()) return;
+    gaStarted = true;
+    enabled = true;
+    window.assembleGaEnabled = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied'
+    });
+    window.gtag('consent', 'update', {
+      analytics_storage: 'granted'
+    });
     window.gtag('js', new Date());
     window.gtag('config', MEASUREMENT_ID);
     if (adsAllowed() && googleAdsId) {
@@ -301,7 +357,9 @@
     afterLoadIdle(inject);
   }
 
-  if (adsAllowed() && metaPixelId) {
+  function startAdPixels() {
+    if (adsStarted || !adsAllowed() || !metaPixelId) return;
+    adsStarted = true;
     if (typeof window.fbq !== 'function') {
       window.fbq = function () {
         window.fbq.queue.push(arguments);
@@ -316,6 +374,28 @@
       injectScript('https://connect.facebook.net/en_US/fbevents.js');
     });
   }
+
+  function syncTracking() {
+    enabled = productionHost() && analyticsConsented();
+    window.assembleGaEnabled = enabled;
+    if (enabled) {
+      startGoogleAnalytics();
+      startAdPixels();
+      return;
+    }
+    if (typeof window.gtag === 'function') {
+      window.gtag('consent', 'update', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied'
+      });
+    }
+    clearAnalyticsCookies();
+  }
+
+  syncTracking();
+  window.addEventListener('assemble:consent', syncTracking);
 
   // One listener for the whole document. The href is not sent: on this site
   // the visible link text is the address or phone number.
