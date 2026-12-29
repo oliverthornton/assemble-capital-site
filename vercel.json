@@ -746,6 +746,55 @@
       "source": "/press",
       "destination": "/press.html",
       "permanent": true
+    },
+    {
+      "source": "/completed-projects",
+      "destination": "/track-record.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/completed-projects/",
+      "destination": "/track-record.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/projects",
+      "destination": "/portfolio.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/projects/",
+      "destination": "/portfolio.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/investors",
+      "destination": "/investors.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/investors/",
+      "destination": "/investors.html",
+      "statusCode": 301
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": {
+            "suf": ".vercel.app"
+          }
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "rewrites": [
