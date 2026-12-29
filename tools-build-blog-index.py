@@ -123,6 +123,10 @@ def build():
             d["blogPost"] = [{"@type": "BlogPosting", "headline": plain(p["title"]),
                               "url": f"https://assemble.capital/blog/{p['slug']}.html",
                               "mainEntityOfPage": {"@type": "WebPage", "@id": f"https://assemble.capital/blog/{p['slug']}.html"},
+                              "author": {"@type": "Person",
+                                         "@id": "https://assemble.capital/about.html#oliver-thornton",
+                                         "name": "Oliver Thornton",
+                                         "url": "https://assemble.capital/about.html#oliver-thornton"},
                               "datePublished": p["d"].strftime("%Y-%m-%d")}
                              for p in sorted(posts, key=lambda p: -p["d"].timestamp())]
             return m.group(1) + "\n" + json.dumps(d, indent=2, ensure_ascii=False) + "\n</script>"

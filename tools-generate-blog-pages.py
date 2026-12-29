@@ -193,7 +193,18 @@ def jsonld_for(p, canonical_url, abs_image_url, abs_logo_url, iso_date):
         "image": abs_image_url,
         "datePublished": iso_date,
         "dateModified": iso_date,
-        "author": {"@type": "Organization", "name": "Assemble Capital"},
+        "author": {
+            "@type": "Person",
+            "@id": "https://assemble.capital/about.html#oliver-thornton",
+            "name": "Oliver Thornton",
+            "url": "https://assemble.capital/about.html#oliver-thornton",
+            "jobTitle": "Partner — Syndications, Investor Relations, Financing & Strategy",
+            "worksFor": {
+                "@type": "Organization",
+                "name": "Assemble Capital",
+                "url": "https://assemble.capital/",
+            },
+        },
         "publisher": {
             "@type": "Organization",
             "name": "Assemble Capital",
@@ -223,7 +234,7 @@ def build_post(p):
 
     category = p.get("category")
     eyebrow = category if category else "Learning Center"
-    author = p.get("author", "Assemble Capital")
+    author = p.get("author", "Oliver Thornton")
 
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -268,7 +279,7 @@ def build_post(p):
   <div class="wrap">
     <p class="eyebrow">{eyebrow}</p>
     <h1 class="display">{title}</h1>
-    <p class="sub">{author} &middot; {date_str}</p>
+    <p class="sub"><a href="../about.html#oliver-thornton" rel="author">{author}</a> &middot; {date_str}</p>
   </div>
 </section>
 
